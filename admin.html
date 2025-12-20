@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - HaiWall</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" />
+
+    <style>
+        /* --- CSS VARIABLES (MATCHING ICON.PNG) --- */
+        :root {
+            /* Light Backgrounds */
+            --bg-primary: #F3F4F8;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #E8EAF6;
+            
+            /* Dark Text */
+            --text-primary: #121212;
+            --text-secondary: #747d8c;
+            
+            /* Purple Accent */
+            --text-active: #7B5CFF;
+            
+            --border-color: #E2E4EA;
+            --error-color: #ff6b6b;
+            --success-color: #1dd1a1;
+            --font-family: 'Inter', sans-serif;
+            --footer-height: 65px;
+            --anim-speed: 0.2s;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: var(--font-family); height: 100vh; overflow: hidden; }
+
+        /* --- Layout --- */
+        .auth-container { height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .main-app { display: none; flex-direction: column; height: 100%; }
+        .main-app.active { display: flex; }
+
+        /* --- Header --- */
+        .app-header {
+            padding: 15px 20px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .app-header h1 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        
+        .logout-btn { 
+            color: var(--error-color); cursor: pointer; display: flex; align-items: center; 
+            padding: 8px; border-radius: 50%; transition: transform var(--anim-speed); 
+        }
+        .logout-btn:active { transform: scale(0.85); background: rgba(255, 71, 87, 0.1); }
+
+        /* --- Content Views --- */
+        .view-container { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: calc(var(--footer-height) + 20px); }
+        
+        .tab-view { display: none; opacity: 0; transform: translateY(10px); transition: opacity 0.3s ease, transform 0.3s ease; }
+        .tab-view.active { display: block; opacity: 1; transform: translateY(0); }
+
+        /* --- Components --- */
+        .card { 
+            background-color: var(--bg-secondary); border: 1px solid var(--border-color); 
+            border-radius: 12px; padding: 20px; margin-bottom: 20px; 
+            animation: slideUp 0.4s ease forwards;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Added subtle shadow for light mode */
+        }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: var(--text-secondary); margin-bottom: 8px; font-size: 0.9rem; }
+        
+        .form-control { 
+            width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border-color); 
+            color: var(--text-primary); padding: 12px; border-radius: 8px; outline: none; 
+            font-family: inherit; transition: border-color 0.2s, transform 0.1s; 
+        }
+        .form-control:focus { border-color: var(--text-active); transform: scale(1.01); background: #fff; }
+
+        /* Buttons */
+        .btn { 
+            width: 100%; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; 
+            display: flex; justify-content: center; align-items: center; gap: 8px; border:none; 
+            transition: transform 0.1s, opacity 0.2s; 
+        }
+        .btn-primary { background: var(--text-active); color: #fff; box-shadow: 0 4px 12px rgba(123, 92, 255, 0.3); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn:active { transform: scale(0.95); }
+
+        /* --- Lists --- */
+        .item-row { 
+            display: flex; justify-content: space-between; align-items: center; padding: 12px; 
+            background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; 
+            animation: slideInRow 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            opacity: 0; transform: translateY(10px);
+        }
+        @keyframes slideInRow { to { opacity: 1; transform: translateY(0); } }
+
+        .item-info { display: flex; align-items: center; gap: 12px; }
+        .item-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--bg-tertiary); }
+        
+        /* Action Buttons */
+        .action-group { display: flex; gap: 8px; }
+        
+        .btn-icon { 
+            color: var(--text-secondary); padding: 8px; cursor: pointer; border-radius: 50%; 
+            border: none; background: transparent; transition: transform 0.1s, background 0.2s; 
+        }
+        .btn-icon:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+        .btn-icon:active { transform: scale(0.8); }
+        
+        .btn-icon.del { color: var(--error-color); }
+        .btn-icon.edit { color: var(--text-active); }
+
+        /* --- Edit Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 1000; display: none;
+            justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-card {
+            background: var(--bg-secondary); width: 90%; max-width: 400px;
+            padding: 24px; border-radius: 16px; border: 1px solid var(--border-color);
+            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        /* --- Category Chips --- */
+        .cat-chip-admin {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--bg-tertiary); padding: 8px 12px;
+            border-radius: 50px; border: 1px solid var(--border-color);
+            margin: 0 8px 8px 0; font-size: 0.9rem; color: var(--text-primary);
+            animation: popIn 0.3s forwards; transform: scale(0);
+        }
+        @keyframes popIn { to { transform: scale(1); } }
+
+        .cat-del-btn {
+            background: rgba(0,0,0,0.05); border: none; border-radius: 50%;
+            width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-secondary); transition: 0.2s;
+        }
+        .cat-del-btn:hover { background: var(--error-color); color: white; }
+        .cat-del-btn:active { transform: scale(0.8); }
+
+        /* --- Footer Navigation --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: var(--footer-height);
+            background: var(--bg-secondary); border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; align-items: center; z-index: 100;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--text-secondary); font-size: 0.75rem; font-weight: 500; gap: 4px;
+            width: 100%; height: 100%; cursor: pointer; transition: color 0.2s, transform 0.1s;
+        }
+        .nav-item .material-symbols-outlined { font-size: 24px; transition: transform 0.2s; }
+        
+        .nav-item.active { color: var(--text-active); }
+        .nav-item.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; transform: translateY(-2px); }
+        .nav-item:active { transform: scale(0.9); }
+
+        /* --- Loader & Toast --- */
+        .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 1s infinite; display: none; }
+        .btn.loading .spinner { display: block; }
+        .btn.loading span { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--bg-secondary); padding: 12px 24px; border: 1px solid var(--border-color); border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 0.9rem;}
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: var(--success-color); }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast"><span class="material-symbols-outlined">check_circle</span> <span id="toastMsg">Success</span></div>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="loginView" class="auth-container">
+        <div class="card" style="width: 100%; max-width: 400px;">
+            <h2 style="text-align: center; margin-bottom: 20px; color: var(--text-active);">Admin Access</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <span>Login</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+            <div style="text-align:center; margin-top:20px;">
+                <a href="index.html" style="color:var(--text-secondary); text-decoration:none; font-size:0.9rem;">Back to App</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN ADMIN APP -->
+    <div id="mainApp" class="main-app">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <h1><span class="material-symbols-outlined" style="color:var(--text-active)">admin_panel_settings</span> Admin Panel</h1>
+            <div class="logout-btn" onclick="logout()" title="Logout">
+                <span class="material-symbols-outlined">logout</span>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <div class="view-container">
+            
+            <!-- VIEW 1: DASHBOARD (Manage List) -->
+            <div id="tab-dashboard" class="tab-view active">
+                <h2 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text-secondary);">Manage Wallpapers</h2>
+                <div id="manageList">
+                    <div style="text-align:center; color:var(--text-secondary); padding: 20px;">Loading data...</div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: UPLOAD -->
+            <div id="tab-upload" class="tab-view">
+                <div class="card">
+                    <h2 style="margin-bottom: 15px;">Upload Wallpaper</h2>
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label>Select Image</label>
+                            <input type="file" id="fileInput" class="form-control" accept="image/*" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="catSelect" class="form-control" required>
+                                <option value="">Loading...</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span>Upload Now</span>
+                            <div class="spinner"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VIEW 3: CATEGORY -->
+            <div id="tab-category" class="tab-view">
+                <div class="card">
+                    <h2 style="margin-bottom: 15px;">Add Category</h2>
+                    <form id="catForm">
+                        <div class="form-group">
+                            <label>Category Name</label>
+                            <input type="text" id="newCatName" class="form-control" placeholder="e.g. Abstract, Anime..." required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span>Add Category</span>
+                            <div class="spinner"></div>
+                        </button>
+                    </form>
+                </div>
+                
+                <h3 style="margin: 20px 0 10px 0; font-size: 1rem; color: var(--text-secondary);">Manage Categories</h3>
+                <div id="categoryList">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FIXED FOOTER MENU -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('dashboard', this)">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('upload', this)">
+                <span class="material-symbols-outlined">cloud_upload</span>
+                <span>Upload</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('category', this)">
+                <span class="material-symbols-outlined">category</span>
+                <span>Category</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-card">
+            <h2 style="margin-bottom: 20px;">Edit Wallpaper</h2>
+            <div class="form-group">
+                <label>Change Category</label>
+                <select id="editCatSelect" class="form-control">
+                    <!-- Filled by JS -->
+                </select>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" style="background: var(--bg-tertiary); color: var(--text-primary);" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // --- CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3iAckaN25G8NYyfIyorlhR7FBWg5Pem8",
+            authDomain: "projectogram-7a612.firebaseapp.com",
+            databaseURL: "https://projectogram-7a612-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "projectogram-7a612",
+            storageBucket: "projectogram-7a612.firebasestorage.app",
+            messagingSenderId: "32980242072",
+            appId: "1:32980242072:web:99810b18af016ed9b98aed"
+        };
+        
+        const IMGBB_API_KEY = "8a0ad95f295ec9eb624863c59b6f9ebb"; 
+
+        // --- INIT ---
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // --- STATE ---
+        let editId = null; // Store ID of wallpaper being edited
+
+        // --- AUTH LOGIC ---
+        auth.onAuthStateChanged(user => {
+            if(user) {
+                document.getElementById('loginView').style.display = 'none';
+                document.getElementById('mainApp').classList.add('active');
+                initDataListeners();
+            } else {
+                document.getElementById('loginView').style.display = 'flex';
+                document.getElementById('mainApp').classList.remove('active');
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.classList.add('loading');
+            try {
+                await auth.signInWithEmailAndPassword(
+                    document.getElementById('email').value,
+                    document.getElementById('password').value
+                );
+            } catch(err) { showToast(err.message, true); } 
+            finally { btn.classList.remove('loading'); }
+        });
+
+        function logout() { auth.signOut(); }
+
+        // --- NAVIGATION LOGIC ---
+        window.switchTab = (tabName, el) => {
+            document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(el) el.classList.add('active');
+        };
+
+        // --- DATA LOGIC ---
+        function initDataListeners() {
+            // 1. Categories
+            db.collection('categories').orderBy('name').onSnapshot(snap => {
+                const sel = document.getElementById('catSelect');
+                const editSel = document.getElementById('editCatSelect');
+                const list = document.getElementById('categoryList');
+                
+                let options = '<option value="" disabled selected>Select Category</option>';
+                let html = '';
+
+                snap.forEach(doc => {
+                    const name = doc.data().name;
+                    const id = doc.id;
+                    options += `<option value="${name}">${name}</option>`;
+                    html += `
+                        <div class="cat-chip-admin">
+                            ${name}
+                            <button class="cat-del-btn" onclick="deleteCategory('${id}', '${name}')" title="Drop Category">
+                                <span class="material-symbols-outlined" style="font-size:14px">close</span>
+                            </button>
+                        </div>
+                    `;
+                });
+
+                sel.innerHTML = options;
+                editSel.innerHTML = options; // Populate Edit Modal Dropdown too
+                list.innerHTML = html || '<p style="color:var(--text-secondary)">No categories yet.</p>';
+            });
+
+            // 2. Dashboard List (Wallpapers)
+            db.collection('wallpapers').orderBy('timestamp', 'desc').limit(20).onSnapshot(snap => {
+                const list = document.getElementById('manageList');
+                if(snap.empty) {
+                    list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-secondary)">No wallpapers uploaded.</div>';
+                    return;
+                }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const el = document.createElement('div');
+                    el.className = 'item-row';
+                    el.innerHTML = `
+                        <div class="item-info">
+                            <img src="${d.url}" class="item-thumb">
+                            <div>
+                                <div style="font-weight:500; font-size:0.9rem">${d.category}</div>
+                                <div style="font-size:0.75rem; color:var(--text-secondary)">
+                                    <a href="${d.url}" target="_blank" style="color:inherit">View Image</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="action-group">
+                            <button class="btn-icon edit" onclick="openEditModal('${doc.id}', '${d.category}')" title="Edit">
+                                <span class="material-symbols-outlined">edit</span>
+                            </button>
+                            <button class="btn-icon del" onclick="deleteWall('${doc.id}')" title="Delete">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(el);
+                });
+            });
+        }
+
+        // --- EDIT LOGIC ---
+        window.openEditModal = (id, currentCat) => {
+            editId = id;
+            const sel = document.getElementById('editCatSelect');
+            sel.value = currentCat; // Set current category
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        window.closeEditModal = () => {
+            document.getElementById('editModal').classList.remove('active');
+            editId = null;
+        }
+
+        window.saveEdit = async () => {
+            if(!editId) return;
+            const newCat = document.getElementById('editCatSelect').value;
+            if(!newCat) { showToast("Select a category", true); return; }
+
+            try {
+                await db.collection('wallpapers').doc(editId).update({
+                    category: newCat
+                });
+                showToast("Wallpaper Updated");
+                closeEditModal();
+            } catch(err) {
+                showToast("Error updating", true);
+            }
+        }
+
+        // --- UPLOAD LOGIC ---
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const file = document.getElementById('fileInput').files[0];
+            const cat = document.getElementById('catSelect').value;
+
+            if(!cat) { showToast("Select a category", true); return; }
+
+            btn.classList.add('loading');
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                const json = await res.json();
+                if(!json.success) throw new Error('ImgBB Failed');
+
+                await db.collection('wallpapers').add({
+                    url: json.data.url,
+                    category: cat,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                showToast("Wallpaper Uploaded!");
+                e.target.reset();
+                setTimeout(() => { switchTab('dashboard', document.querySelector('.nav-item:nth-child(1)')); }, 1000);
+
+            } catch(err) { showToast(err.message, true); }
+            finally { btn.classList.remove('loading'); }
+        });
+
+        // --- CATEGORY LOGIC ---
+        document.getElementById('catForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const name = document.getElementById('newCatName').value.trim();
+            
+            if(!name) return;
+            btn.classList.add('loading');
+
+            try {
+                const existing = await db.collection('categories').where('name', '==', name).get();
+                if(!existing.empty) throw new Error('Category already exists');
+
+                await db.collection('categories').add({ name });
+                showToast("Category Added");
+                document.getElementById('newCatName').value = '';
+            } catch(err) { showToast(err.message, true); }
+            finally { btn.classList.remove('loading'); }
+        });
+
+        window.deleteCategory = async (id, name) => {
+            if(confirm(`Drop category "${name}"?`)) {
+                try {
+                    await db.collection('categories').doc(id).delete();
+                    showToast("Category Dropped");
+                } catch(err) { showToast(err.message, true); }
+            }
+        }
+
+        // --- DELETE WALLPAPER ---
+        window.deleteWall = async (id) => {
+            if(confirm('Delete this wallpaper completely?')) {
+                try {
+                    await db.collection('wallpapers').doc(id).delete();
+                    showToast("Deleted Successfully");
+                } catch(err) { showToast(err.message, true); }
+            }
+        };
+
+        // --- UTILS ---
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            const m = document.getElementById('toastMsg');
+            const i = t.querySelector('span');
+            
+            m.innerText = msg;
+            i.innerText = isError ? 'error' : 'check_circle';
+            i.style.color = isError ? 'var(--error-color)' : 'var(--success-color)';
+            
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+    </script>
+</body>
+</html>
