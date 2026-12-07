@@ -1,555 +1,435 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - HaiWall</title>
-    
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4d43fe">
+<title>Admin – HaiWall</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+<style>
+/* Tokens from super_money.css */
+:root{
+  --color-primary:#4d43fe;--color-primary-50:#d7ecff;--color-primary-100:#c9dfff;--color-primary-200:#b5cbff;--color-primary-300:#9aadff;--color-primary-400:#7985ff;--color-primary-500:#5f60ff;--color-primary-600:#4d43fe;--color-primary-700:#3d33d3;--color-primary-800:#3124b4;--color-primary-900:#271898;--color-primary-950:#14055f;
+  --ink:#1b1b1b;--tint:#eef4fe;--bg-3:#e0eaff;--muted:#adacbe;--line:#eaecf0;--soft:#6c6c6c;
+  --success:#12a37b;--error:#e5484d;
+  --font-sans:'Anek Latin','AnekLatin',sans-serif;--font-body:'Figtree',sans-serif;
+  --radius-md:10px;--radius-lg:16px;--radius-xl:20px;--radius-full:9999px;
+  --shadow-xs:rgba(74,58,255,.1) 0 6px 16px 0;--shadow-sm:rgba(41,30,255,.45) 0 8px 28px 0;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--font-body);font-size:14px;color:var(--ink);background:var(--tint);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-sans);letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.mi{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:22px;line-height:1;display:inline-block;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400;user-select:none}
+.mi.fill{font-variation-settings:'FILL' 1,'wght' 400}
 
-    <style>
-        /* --- CSS VARIABLES (MATCHING ICON.PNG) --- */
-        :root {
-            /* Light Backgrounds */
-            --bg-primary: #F3F4F8;
-            --bg-secondary: #FFFFFF;
-            --bg-tertiary: #E8EAF6;
-            
-            /* Dark Text */
-            --text-primary: #121212;
-            --text-secondary: #747d8c;
-            
-            /* Purple Accent */
-            --text-active: #7B5CFF;
-            
-            --border-color: #E2E4EA;
-            --error-color: #ff6b6b;
-            --success-color: #1dd1a1;
-            --font-family: 'Inter', sans-serif;
-            --footer-height: 65px;
-            --anim-speed: 0.2s;
-        }
+/* Buttons & fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:var(--radius-full);font-weight:600;transition:transform .15s var(--ease),background .2s,box-shadow .2s}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--color-primary);color:#fff;box-shadow:var(--shadow-xs)}
+.btn-primary:hover{background:var(--color-primary-700)}
+.btn-glow{box-shadow:var(--shadow-sm)}
+.btn-soft{background:var(--bg-3);color:var(--color-primary-800)}
+.btn-soft:hover{background:var(--color-primary-100)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-block{width:100%}
+.btn .spin{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.btn.loading{pointer-events:none}.btn.loading .spin{display:block}.btn.loading .lbl,.btn.loading>.mi{display:none}
+.field{display:grid;gap:8px;margin-bottom:16px}
+.field label{font-weight:600;font-size:13px}
+.input{width:100%;height:48px;padding:0 14px;background:var(--tint);border:1.5px solid transparent;border-radius:var(--radius-md);outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.input:focus{background:#fff;border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(77,67,254,.12)}
+.input::placeholder{color:var(--muted)}
+select.input{appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%236c6c6c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.pw{position:relative}.pw .icon-btn{position:absolute;right:6px;top:6px}
+.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--soft);transition:background .2s,color .2s,transform .15s}
+.icon-btn:hover{background:var(--tint);color:var(--color-primary)}
+.icon-btn.del:hover{background:#fdecec;color:var(--error)}
+.icon-btn:active{transform:scale(.85)}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: var(--font-family); height: 100vh; overflow: hidden; }
+/* Login */
+.auth{min-height:100%;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:400px;background:#fff;border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-xs);animation:rise .6s var(--ease) both}
+.auth-hero{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:28px 28px 36px}
+.auth-hero h1{font-size:30px;line-height:1.1;margin:28px 0 8px;max-width:220px}
+.auth-hero p{color:var(--muted);max-width:240px;line-height:1.45}
+.auth-body{padding:28px}
+.orb{position:absolute;right:-48px;top:-48px;width:170px;height:170px;border-radius:50%;background:var(--color-primary);box-shadow:var(--shadow-sm)}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--color-primary);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-sm);position:relative}
+.back{display:block;text-align:center;margin-top:20px;color:var(--soft);text-decoration:none;font-weight:500}
+.back:hover{color:var(--color-primary)}
 
-        /* --- Layout --- */
-        .auth-container { height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        .main-app { display: none; flex-direction: column; height: 100%; }
-        .main-app.active { display: flex; }
+/* App shell */
+.app{display:none;min-height:100%;flex-direction:column}.app.on{display:flex}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 20px 12px}
+.top-in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font:700 20px var(--font-sans)}
+.brand .mark{width:36px;height:36px;box-shadow:none}
+.brand small{font:600 12px var(--font-body);background:var(--bg-3);color:var(--color-primary-800);padding:4px 10px;border-radius:var(--radius-full)}
+.main{flex:1;width:100%;max-width:960px;margin:0 auto;padding:20px 20px calc(110px + env(safe-area-inset-bottom))}
+.tab{display:none}.tab.on{display:block;animation:fade .35s var(--ease)}
+.head{margin:4px 0 20px}.head h2{font-size:26px}.head p{color:var(--soft);margin-top:4px}
+.card{background:#fff;border-radius:var(--radius-xl);padding:24px;box-shadow:var(--shadow-xs);max-width:560px}
 
-        /* --- Header --- */
-        .app-header {
-            padding: 15px 20px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .app-header h1 { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-        
-        .logout-btn { 
-            color: var(--error-color); cursor: pointer; display: flex; align-items: center; 
-            padding: 8px; border-radius: 50%; transition: transform var(--anim-speed); 
-        }
-        .logout-btn:active { transform: scale(0.85); background: rgba(255, 71, 87, 0.1); }
+/* Dashboard */
+.hero{position:relative;overflow:hidden;background:var(--ink);color:#fff;border-radius:var(--radius-xl);padding:24px;display:grid;gap:24px}
+.hero .orb{right:-60px;top:-70px;width:200px;height:200px}
+.stats{display:flex;gap:36px;position:relative}
+.stat b{display:block;font:700 48px/1 var(--font-sans)}
+.stat span{display:block;margin-top:6px;color:var(--muted)}
+.hero .btn{justify-self:start;position:relative}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px}.sec h2{font-size:20px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 16px;border-radius:var(--radius-full);background:#fff;border:1px solid var(--line);font-weight:500;transition:background .2s,color .2s,border-color .2s,transform .15s}
+.chip:active{transform:scale(.94)}
+.chip.on{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.wall{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-xs)}
+.wall.rise{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
+.wall.out{animation:out .25s var(--ease) forwards}
+.wall-img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--bg-3);transition:transform .4s var(--ease)}
+.wall a{display:block;overflow:hidden}.wall a:hover .wall-img{transform:scale(1.04)}
+.wall-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 6px 8px 14px}
+.wall-cat{font:600 14px var(--font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;flex:none}
+.skel{background:linear-gradient(90deg,var(--bg-3),#f4f8ff,var(--bg-3));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.empty{grid-column:1/-1;display:grid;justify-items:center;gap:12px;text-align:center;padding:40px 20px;background:#fff;border-radius:var(--radius-xl);color:var(--soft)}
+.empty .mi{font-size:40px;color:var(--color-primary-300)}.empty b{color:var(--ink);font:600 18px var(--font-sans)}
 
-        /* --- Content Views --- */
-        .view-container { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: calc(var(--footer-height) + 20px); }
-        
-        .tab-view { display: none; opacity: 0; transform: translateY(10px); transition: opacity 0.3s ease, transform 0.3s ease; }
-        .tab-view.active { display: block; opacity: 1; transform: translateY(0); }
+/* Upload */
+.drop{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;padding:28px 16px;border:2px dashed var(--color-primary-300);border-radius:var(--radius-lg);background:var(--tint);transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.drop:hover,.drop.over{background:var(--bg-3);border-color:var(--color-primary)}.drop.over{transform:scale(1.02)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop .mi{font-size:40px;color:var(--color-primary)}.drop b{font:600 16px var(--font-sans)}.drop span{color:var(--soft)}
+.preview{display:none;align-items:center;gap:14px;margin:14px 0 20px}.preview.on{display:flex;animation:fade .35s var(--ease)}
+.preview img{width:64px;height:84px;object-fit:cover;border-radius:var(--radius-md)}
+.preview b{display:block;word-break:break-all}.preview span{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-full);font-weight:500;animation:pop .35s var(--ease) both}
+.tag .icon-btn{width:28px;height:28px}.tag .mi{font-size:16px}
+.add-row{display:flex;gap:10px}.add-row .input{flex:1}.add-row .btn{padding:0 18px}
 
-        /* --- Components --- */
-        .card { 
-            background-color: var(--bg-secondary); border: 1px solid var(--border-color); 
-            border-radius: 12px; padding: 20px; margin-bottom: 20px; 
-            animation: slideUp 0.4s ease forwards;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Added subtle shadow for light mode */
-        }
-        
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; color: var(--text-secondary); margin-bottom: 8px; font-size: 0.9rem; }
-        
-        .form-control { 
-            width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border-color); 
-            color: var(--text-primary); padding: 12px; border-radius: 8px; outline: none; 
-            font-family: inherit; transition: border-color 0.2s, transform 0.1s; 
-        }
-        .form-control:focus { border-color: var(--text-active); transform: scale(1.01); background: #fff; }
+/* Floating nav */
+.nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(400px,calc(100% - 32px));display:flex;gap:4px;padding:6px;background:var(--ink);border-radius:var(--radius-full);box-shadow:0 12px 32px rgba(27,27,27,.28);z-index:30}
+.nav button{flex:1;height:54px;border-radius:var(--radius-full);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11px;font-weight:500;transition:background .3s var(--ease),color .2s,transform .15s}
+.nav button:active{transform:scale(.92)}
+.nav button.on{background:var(--color-primary);color:#fff;box-shadow:var(--shadow-sm)}
+.nav button.on .mi{font-variation-settings:'FILL' 1,'wght' 400}
 
-        /* Buttons */
-        .btn { 
-            width: 100%; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; 
-            display: flex; justify-content: center; align-items: center; gap: 8px; border:none; 
-            transition: transform 0.1s, opacity 0.2s; 
-        }
-        .btn-primary { background: var(--text-active); color: #fff; box-shadow: 0 4px 12px rgba(123, 92, 255, 0.3); }
-        .btn-primary:hover { opacity: 0.9; }
-        .btn:active { transform: scale(0.95); }
+/* Sheets & toast */
+.scrim{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,5,95,.45);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.on{opacity:1;visibility:visible}
+.sheet{width:100%;max-width:440px;background:#fff;border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));transform:translateY(48px);transition:transform .4s var(--ease)}
+.scrim.on .sheet{transform:none}
+.sheet h2{font-size:22px;margin-bottom:16px}.sheet p{color:var(--soft);line-height:1.5;margin:-6px 0 20px}
+.sheet-row{display:flex;gap:10px}.sheet-row .btn{flex:1}
+.edit-head{display:flex;gap:14px;align-items:center;margin-bottom:20px}.edit-head img{width:56px;height:74px;border-radius:var(--radius-md);object-fit:cover;background:var(--bg-3)}.edit-head h2{margin:0}
+@media(min-width:600px){.scrim{align-items:center}.sheet{border-radius:var(--radius-xl)}}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-160%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:12px 20px 12px 14px;background:var(--ink);color:#fff;border-radius:var(--radius-full);font-weight:500;z-index:100;box-shadow:0 12px 32px rgba(27,27,27,.25);transition:transform .45s var(--ease)}
+.toast.show{transform:translate(-50%,0)}
 
-        /* --- Lists --- */
-        .item-row { 
-            display: flex; justify-content: space-between; align-items: center; padding: 12px; 
-            background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; 
-            animation: slideInRow 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-            opacity: 0; transform: translateY(10px);
-        }
-        @keyframes slideInRow { to { opacity: 1; transform: translateY(0); } }
-
-        .item-info { display: flex; align-items: center; gap: 12px; }
-        .item-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--bg-tertiary); }
-        
-        /* Action Buttons */
-        .action-group { display: flex; gap: 8px; }
-        
-        .btn-icon { 
-            color: var(--text-secondary); padding: 8px; cursor: pointer; border-radius: 50%; 
-            border: none; background: transparent; transition: transform 0.1s, background 0.2s; 
-        }
-        .btn-icon:hover { background: var(--bg-tertiary); color: var(--text-primary); }
-        .btn-icon:active { transform: scale(0.8); }
-        
-        .btn-icon.del { color: var(--error-color); }
-        .btn-icon.edit { color: var(--text-active); }
-
-        /* --- Edit Modal --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); z-index: 1000; display: none;
-            justify-content: center; align-items: center;
-            opacity: 0; transition: opacity 0.3s;
-        }
-        .modal-overlay.active { display: flex; opacity: 1; }
-        
-        .modal-card {
-            background: var(--bg-secondary); width: 90%; max-width: 400px;
-            padding: 24px; border-radius: 16px; border: 1px solid var(--border-color);
-            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .modal-overlay.active .modal-card { transform: scale(1); }
-
-        /* --- Category Chips --- */
-        .cat-chip-admin {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: var(--bg-tertiary); padding: 8px 12px;
-            border-radius: 50px; border: 1px solid var(--border-color);
-            margin: 0 8px 8px 0; font-size: 0.9rem; color: var(--text-primary);
-            animation: popIn 0.3s forwards; transform: scale(0);
-        }
-        @keyframes popIn { to { transform: scale(1); } }
-
-        .cat-del-btn {
-            background: rgba(0,0,0,0.05); border: none; border-radius: 50%;
-            width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; color: var(--text-secondary); transition: 0.2s;
-        }
-        .cat-del-btn:hover { background: var(--error-color); color: white; }
-        .cat-del-btn:active { transform: scale(0.8); }
-
-        /* --- Footer Navigation --- */
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: var(--footer-height);
-            background: var(--bg-secondary); border-top: 1px solid var(--border-color);
-            display: flex; justify-content: space-around; align-items: center; z-index: 100;
-        }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: var(--text-secondary); font-size: 0.75rem; font-weight: 500; gap: 4px;
-            width: 100%; height: 100%; cursor: pointer; transition: color 0.2s, transform 0.1s;
-        }
-        .nav-item .material-symbols-outlined { font-size: 24px; transition: transform 0.2s; }
-        
-        .nav-item.active { color: var(--text-active); }
-        .nav-item.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; transform: translateY(-2px); }
-        .nav-item:active { transform: scale(0.9); }
-
-        /* --- Loader & Toast --- */
-        .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 1s infinite; display: none; }
-        .btn.loading .spinner { display: block; }
-        .btn.loading span { display: none; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--bg-secondary); padding: 12px 24px; border: 1px solid var(--border-color); border-radius: 50px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 2000; transition: 0.3s; display: flex; align-items: center; gap: 8px; font-size: 0.9rem;}
-        .toast.show { transform: translateX(-50%) translateY(0); }
-        .toast i { color: var(--success-color); }
-        
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:scale(.9)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 
-    <div class="toast" id="toast"><span class="material-symbols-outlined">check_circle</span> <span id="toastMsg">Success</span></div>
+<div class="toast" id="toast" role="status"><span class="mi" id="toastIcon">check_circle</span><span id="toastMsg"></span></div>
 
-    <!-- 1. LOGIN SCREEN -->
-    <div id="loginView" class="auth-container">
-        <div class="card" style="width: 100%; max-width: 400px;">
-            <h2 style="text-align: center; margin-bottom: 20px; color: var(--text-active);">Admin Access</h2>
-            <form id="loginForm">
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="email" class="form-control" required>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="password" class="form-control" required>
-                </div>
-                <button type="submit" class="btn btn-primary">
-                    <span>Login</span>
-                    <div class="spinner"></div>
-                </button>
-            </form>
-            <div style="text-align:center; margin-top:20px;">
-                <a href="index.html" style="color:var(--text-secondary); text-decoration:none; font-size:0.9rem;">Back to App</a>
-            </div>
-        </div>
+<!-- Login -->
+<main id="loginView" class="auth">
+  <div class="auth-card">
+    <div class="auth-hero">
+      <span class="orb"></span>
+      <span class="mark"><span class="mi fill">wallpaper</span></span>
+      <h1>Sign in to HaiWall admin</h1>
+      <p>Upload, sort and remove the wallpapers in the app.</p>
     </div>
-
-    <!-- 2. MAIN ADMIN APP -->
-    <div id="mainApp" class="main-app">
-        
-        <!-- Header -->
-        <header class="app-header">
-            <h1><span class="material-symbols-outlined" style="color:var(--text-active)">admin_panel_settings</span> Admin Panel</h1>
-            <div class="logout-btn" onclick="logout()" title="Logout">
-                <span class="material-symbols-outlined">logout</span>
-            </div>
-        </header>
-
-        <!-- Scrollable Content Area -->
-        <div class="view-container">
-            
-            <!-- VIEW 1: DASHBOARD (Manage List) -->
-            <div id="tab-dashboard" class="tab-view active">
-                <h2 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text-secondary);">Manage Wallpapers</h2>
-                <div id="manageList">
-                    <div style="text-align:center; color:var(--text-secondary); padding: 20px;">Loading data...</div>
-                </div>
-            </div>
-
-            <!-- VIEW 2: UPLOAD -->
-            <div id="tab-upload" class="tab-view">
-                <div class="card">
-                    <h2 style="margin-bottom: 15px;">Upload Wallpaper</h2>
-                    <form id="uploadForm">
-                        <div class="form-group">
-                            <label>Select Image</label>
-                            <input type="file" id="fileInput" class="form-control" accept="image/*" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Category</label>
-                            <select id="catSelect" class="form-control" required>
-                                <option value="">Loading...</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary">
-                            <span>Upload Now</span>
-                            <div class="spinner"></div>
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- VIEW 3: CATEGORY -->
-            <div id="tab-category" class="tab-view">
-                <div class="card">
-                    <h2 style="margin-bottom: 15px;">Add Category</h2>
-                    <form id="catForm">
-                        <div class="form-group">
-                            <label>Category Name</label>
-                            <input type="text" id="newCatName" class="form-control" placeholder="e.g. Abstract, Anime..." required>
-                        </div>
-                        <button type="submit" class="btn btn-primary">
-                            <span>Add Category</span>
-                            <div class="spinner"></div>
-                        </button>
-                    </form>
-                </div>
-                
-                <h3 style="margin: 20px 0 10px 0; font-size: 1rem; color: var(--text-secondary);">Manage Categories</h3>
-                <div id="categoryList">
-                    <!-- Filled by JS -->
-                </div>
-            </div>
-
+    <div class="auth-body">
+      <form id="loginForm">
+        <div class="field"><label for="email">Email</label><input type="email" id="email" class="input" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="pw"><input type="password" id="password" class="input" autocomplete="current-password" required>
+            <button type="button" class="icon-btn" id="pwToggle" aria-label="Show password"><span class="mi">visibility</span></button></div>
         </div>
-
-        <!-- FIXED FOOTER MENU -->
-        <nav class="bottom-nav">
-            <div class="nav-item active" onclick="switchTab('dashboard', this)">
-                <span class="material-symbols-outlined">dashboard</span>
-                <span>Dashboard</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('upload', this)">
-                <span class="material-symbols-outlined">cloud_upload</span>
-                <span>Upload</span>
-            </div>
-            <div class="nav-item" onclick="switchTab('category', this)">
-                <span class="material-symbols-outlined">category</span>
-                <span>Category</span>
-            </div>
-        </nav>
-
+        <button type="submit" class="btn btn-primary btn-glow btn-block"><span class="lbl">Sign in</span><i class="spin"></i></button>
+      </form>
+      <a href="index.html" class="back">Back to the app</a>
     </div>
+  </div>
+</main>
 
-    <!-- EDIT MODAL -->
-    <div class="modal-overlay" id="editModal">
-        <div class="modal-card">
-            <h2 style="margin-bottom: 20px;">Edit Wallpaper</h2>
-            <div class="form-group">
-                <label>Change Category</label>
-                <select id="editCatSelect" class="form-control">
-                    <!-- Filled by JS -->
-                </select>
-            </div>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn" style="background: var(--bg-tertiary); color: var(--text-primary);" onclick="closeEditModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
-            </div>
+<!-- Admin app -->
+<div id="mainApp" class="app">
+  <header class="top"><div class="top-in">
+    <div class="brand"><span class="mark"><span class="mi fill">wallpaper</span></span>HaiWall <small>Admin</small></div>
+    <button class="icon-btn" id="logoutBtn" aria-label="Sign out" title="Sign out"><span class="mi">logout</span></button>
+  </div></header>
+
+  <div class="main">
+    <section id="tab-dashboard" class="tab on">
+      <div class="hero">
+        <span class="orb"></span>
+        <div class="stats">
+          <div class="stat"><b id="statWalls">0</b><span>Recent wallpapers</span></div>
+          <div class="stat"><b id="statCats">0</b><span>Categories</span></div>
         </div>
-    </div>
+        <button class="btn btn-primary btn-glow" data-go="upload"><span class="mi">add</span><span class="lbl">Upload wallpaper</span></button>
+      </div>
+      <div class="sec"><h2>Wallpapers</h2></div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+    </section>
 
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <section id="tab-upload" class="tab">
+      <div class="head"><h2>Upload a wallpaper</h2><p>Pick an image, then choose where it belongs.</p></div>
+      <form id="uploadForm" class="card">
+        <div class="field"><label>Image</label>
+          <div class="drop" id="drop"><input type="file" id="fileInput" accept="image/*" aria-label="Choose an image">
+            <span class="mi">cloud_upload</span><b id="dropTitle">Choose an image</b><span>Tap to browse or drop a file here</span></div>
+        </div>
+        <div class="preview" id="preview"><img id="pvImg" alt=""><div><b id="pvName"></b><span id="pvSize"></span></div></div>
+        <div class="field"><label for="catSelect">Category</label><select id="catSelect" class="input"><option value="">Loading…</option></select></div>
+        <button type="submit" id="uploadBtn" class="btn btn-primary btn-glow btn-block"><span class="mi">publish</span><span class="lbl">Upload wallpaper</span><i class="spin"></i></button>
+      </form>
+    </section>
 
-    <script>
-        // --- CONFIGURATION ---
-        const firebaseConfig = {
-            apiKey: "AIzaSyA3iAckaN25G8NYyfIyorlhR7FBWg5Pem8",
-            authDomain: "projectogram-7a612.firebaseapp.com",
-            databaseURL: "https://projectogram-7a612-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "projectogram-7a612",
-            storageBucket: "projectogram-7a612.firebasestorage.app",
-            messagingSenderId: "32980242072",
-            appId: "1:32980242072:web:99810b18af016ed9b98aed"
-        };
-        
-        const IMGBB_API_KEY = "8a0ad95f295ec9eb624863c59b6f9ebb"; 
+    <section id="tab-category" class="tab">
+      <div class="head"><h2>Categories</h2><p>Add a category, or remove ones you no longer use.</p></div>
+      <form id="catForm" class="card">
+        <div class="field" style="margin:0"><label for="newCatName">New category</label>
+          <div class="add-row"><input type="text" id="newCatName" class="input" placeholder="Abstract, Anime, Nature…" required>
+            <button type="submit" class="btn btn-primary" aria-label="Add category"><span class="mi">add</span><i class="spin"></i></button></div>
+        </div>
+      </form>
+      <div class="tags" id="categoryList"></div>
+    </section>
+  </div>
 
-        // --- INIT ---
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
+  <nav class="bottom-nav nav" aria-label="Sections">
+    <button class="on" data-tab="dashboard"><span class="mi">dashboard</span>Dashboard</button>
+    <button data-tab="upload"><span class="mi">cloud_upload</span>Upload</button>
+    <button data-tab="category"><span class="mi">category</span>Categories</button>
+  </nav>
+</div>
 
-        // --- STATE ---
-        let editId = null; // Store ID of wallpaper being edited
+<!-- Edit sheet -->
+<div class="scrim" id="editModal"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="edit-head"><img id="editThumb" alt=""><h2 id="editTitle">Change category</h2></div>
+  <div class="field"><label for="editCatSelect">Category</label><select id="editCatSelect" class="input"></select></div>
+  <div class="sheet-row"><button class="btn btn-soft" id="editCancel">Cancel</button><button class="btn btn-primary" id="editSave"><span class="lbl">Save changes</span><i class="spin"></i></button></div>
+</div></div>
 
-        // --- AUTH LOGIC ---
-        auth.onAuthStateChanged(user => {
-            if(user) {
-                document.getElementById('loginView').style.display = 'none';
-                document.getElementById('mainApp').classList.add('active');
-                initDataListeners();
-            } else {
-                document.getElementById('loginView').style.display = 'flex';
-                document.getElementById('mainApp').classList.remove('active');
-            }
-        });
+<!-- Confirm sheet -->
+<div class="scrim" id="askModal"><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="askTitle">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <div class="sheet-row"><button class="btn btn-soft" id="askNo">Cancel</button><button class="btn btn-danger" id="askOk">Delete</button></div>
+</div></div>
 
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            btn.classList.add('loading');
-            try {
-                await auth.signInWithEmailAndPassword(
-                    document.getElementById('email').value,
-                    document.getElementById('password').value
-                );
-            } catch(err) { showToast(err.message, true); } 
-            finally { btn.classList.remove('loading'); }
-        });
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA3iAckaN25G8NYyfIyorlhR7FBWg5Pem8",
+  authDomain: "projectogram-7a612.firebaseapp.com",
+  databaseURL: "https://projectogram-7a612-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "projectogram-7a612",
+  storageBucket: "projectogram-7a612.firebasestorage.app",
+  messagingSenderId: "32980242072",
+  appId: "1:32980242072:web:99810b18af016ed9b98aed"
+};
+const IMGBB_API_KEY = "8a0ad95f295ec9eb624863c59b6f9ebb";
 
-        function logout() { auth.signOut(); }
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
 
-        // --- NAVIGATION LOGIC ---
-        window.switchTab = (tabName, el) => {
-            document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
-            document.getElementById('tab-' + tabName).classList.add('active');
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            if(el) el.classList.add('active');
-        };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let loaded = false, walls = [], cats = [], filter = 'All', editId = null, unsubs = [], first = true, toastTimer, askResolve;
 
-        // --- DATA LOGIC ---
-        function initDataListeners() {
-            // 1. Categories
-            db.collection('categories').orderBy('name').onSnapshot(snap => {
-                const sel = document.getElementById('catSelect');
-                const editSel = document.getElementById('editCatSelect');
-                const list = document.getElementById('categoryList');
-                
-                let options = '<option value="" disabled selected>Select Category</option>';
-                let html = '';
+/* ---------- helpers ---------- */
+function toast(msg, isErr) {
+  $('toastMsg').textContent = msg;
+  const i = $('toastIcon'); i.textContent = isErr ? 'error' : 'check_circle'; i.style.color = isErr ? '#ff7b80' : '#3be0b3';
+  $('toast').classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 3200);
+}
+const busy = (b, on) => b.classList.toggle('loading', on);
+const toggle = (id, on = true) => $(id).classList.toggle('on', on);
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + name));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  window.scrollTo({ top: 0 });
+}
+function ask(title, text, okLabel) {
+  $('askTitle').textContent = title; $('askText').textContent = text; $('askOk').textContent = okLabel;
+  toggle('askModal'); return new Promise(r => askResolve = r);
+}
+function answer(v) { toggle('askModal', false); if (askResolve) askResolve(v); askResolve = null; }
 
-                snap.forEach(doc => {
-                    const name = doc.data().name;
-                    const id = doc.id;
-                    options += `<option value="${name}">${name}</option>`;
-                    html += `
-                        <div class="cat-chip-admin">
-                            ${name}
-                            <button class="cat-del-btn" onclick="deleteCategory('${id}', '${name}')" title="Drop Category">
-                                <span class="material-symbols-outlined" style="font-size:14px">close</span>
-                            </button>
-                        </div>
-                    `;
-                });
+/* ---------- auth ---------- */
+auth.onAuthStateChanged(user => {
+  $('loginView').style.display = user ? 'none' : 'grid';
+  $('mainApp').classList.toggle('on', !!user);
+  unsubs.forEach(f => f()); unsubs = [];
+  if (user) { first = true; loaded = false; showSkeleton(); listen(); }
+});
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = e.target.querySelector('button[type=submit]'); busy(btn, true);
+  try { await auth.signInWithEmailAndPassword($('email').value, $('password').value); }
+  catch (err) {
+    const bad = ['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-login-credentials'];
+    toast(bad.includes(err.code) ? 'Email or password is incorrect.' : err.message, true);
+  } finally { busy(btn, false); }
+});
+$('pwToggle').onclick = () => {
+  const p = $('password'), show = p.type === 'password'; p.type = show ? 'text' : 'password';
+  $('pwToggle').querySelector('.mi').textContent = show ? 'visibility_off' : 'visibility';
+  $('pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+$('logoutBtn').onclick = () => { auth.signOut(); toast('Signed out'); };
 
-                sel.innerHTML = options;
-                editSel.innerHTML = options; // Populate Edit Modal Dropdown too
-                list.innerHTML = html || '<p style="color:var(--text-secondary)">No categories yet.</p>';
-            });
+/* ---------- navigation ---------- */
+document.querySelector('.nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) switchTab(b.dataset.tab); });
+document.querySelector('[data-go]').onclick = e => switchTab(e.currentTarget.dataset.go);
 
-            // 2. Dashboard List (Wallpapers)
-            db.collection('wallpapers').orderBy('timestamp', 'desc').limit(20).onSnapshot(snap => {
-                const list = document.getElementById('manageList');
-                if(snap.empty) {
-                    list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-secondary)">No wallpapers uploaded.</div>';
-                    return;
-                }
-                
-                list.innerHTML = '';
-                snap.forEach(doc => {
-                    const d = doc.data();
-                    const el = document.createElement('div');
-                    el.className = 'item-row';
-                    el.innerHTML = `
-                        <div class="item-info">
-                            <img src="${d.url}" class="item-thumb">
-                            <div>
-                                <div style="font-weight:500; font-size:0.9rem">${d.category}</div>
-                                <div style="font-size:0.75rem; color:var(--text-secondary)">
-                                    <a href="${d.url}" target="_blank" style="color:inherit">View Image</a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="action-group">
-                            <button class="btn-icon edit" onclick="openEditModal('${doc.id}', '${d.category}')" title="Edit">
-                                <span class="material-symbols-outlined">edit</span>
-                            </button>
-                            <button class="btn-icon del" onclick="deleteWall('${doc.id}')" title="Delete">
-                                <span class="material-symbols-outlined">delete</span>
-                            </button>
-                        </div>
-                    `;
-                    list.appendChild(el);
-                });
-            });
-        }
+/* ---------- data ---------- */
+function listen() {
+  unsubs.push(db.collection('categories').orderBy('name').onSnapshot(s => {
+    cats = s.docs.map(d => ({ id: d.id, name: d.data().name }));
+    const opts = '<option value="" disabled selected>Choose a category</option>' + cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+    $('catSelect').innerHTML = opts; $('editCatSelect').innerHTML = opts;
+    if (filter !== 'All' && !cats.some(c => c.name === filter)) filter = 'All';
+    drawCats(); drawChips(); drawStats(); drawGrid();
+  }, e => toast(e.message, true)));
 
-        // --- EDIT LOGIC ---
-        window.openEditModal = (id, currentCat) => {
-            editId = id;
-            const sel = document.getElementById('editCatSelect');
-            sel.value = currentCat; // Set current category
-            document.getElementById('editModal').classList.add('active');
-        }
+  unsubs.push(db.collection('wallpapers').orderBy('timestamp', 'desc').limit(20).onSnapshot(s => {
+    walls = s.docs.map(d => ({ id: d.id, ...d.data() })); loaded = true;
+    drawStats(); drawGrid(); first = false;
+  }, e => toast(e.message, true)));
+}
+function showSkeleton() {
+  $('grid').innerHTML = Array(6).fill('<div class="wall"><div class="skel" style="aspect-ratio:3/4"></div><div class="skel" style="height:14px;width:50%;margin:14px;border-radius:8px"></div></div>').join('');
+}
+function drawStats() { $('statWalls').textContent = walls.length; $('statCats').textContent = cats.length; }
+function drawChips() {
+  $('chips').innerHTML = ['All', ...cats.map(c => c.name)].map(n => `<button class="chip${n === filter ? ' on' : ''}" data-f="${esc(n)}">${esc(n)}</button>`).join('');
+}
+function drawCats() {
+  $('categoryList').innerHTML = cats.length ? cats.map((c, i) => `<div class="tag" style="animation-delay:${i * 35}ms">${esc(c.name)}<button class="icon-btn del" data-id="${c.id}" aria-label="Remove ${esc(c.name)}"><span class="mi">close</span></button></div>`).join('')
+    : '<p style="color:var(--soft)">No categories yet. Add your first one above.</p>';
+}
+function drawGrid() {
+  if (!loaded) return;
+  const list = filter === 'All' ? walls : walls.filter(w => w.category === filter);
+  if (!list.length) {
+    $('grid').innerHTML = `<div class="empty"><span class="mi">image</span><b>${walls.length ? 'Nothing in ' + esc(filter) : 'No wallpapers yet'}</b><span>${walls.length ? 'Try another category.' : 'Upload your first wallpaper to see it here.'}</span>${walls.length ? '' : '<button class="btn btn-primary" data-go2>Upload wallpaper</button>'}</div>`;
+    return;
+  }
+  $('grid').innerHTML = list.map((w, i) => `<article class="wall${first ? ' rise' : ''}" style="--i:${i}" data-id="${w.id}">
+    <a href="${esc(w.url)}" target="_blank" rel="noopener"><img class="wall-img" src="${esc(w.url)}" alt="${esc(w.category)} wallpaper" loading="lazy"></a>
+    <div class="wall-foot"><span class="wall-cat">${esc(w.category)}</span><span class="acts">
+      <button class="icon-btn" data-act="edit" aria-label="Change category"><span class="mi">edit</span></button>
+      <button class="icon-btn del" data-act="del" aria-label="Delete wallpaper"><span class="mi">delete</span></button></span></div></article>`).join('');
+}
+$('chips').addEventListener('click', e => { const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f; drawChips(); drawGrid(); } });
+$('grid').addEventListener('click', async e => {
+  if (e.target.closest('[data-go2]')) return switchTab('upload');
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const card = b.closest('.wall'), w = walls.find(x => x.id === card.dataset.id); if (!w) return;
+  if (b.dataset.act === 'edit') return openEdit(w);
+  if (await ask('Delete this wallpaper?', 'It will be removed from HaiWall for everyone. This can’t be undone.', 'Delete')) {
+    card.classList.add('out');
+    try { await db.collection('wallpapers').doc(w.id).delete(); toast('Wallpaper deleted'); }
+    catch (err) { card.classList.remove('out'); toast(err.message, true); }
+  }
+});
 
-        window.closeEditModal = () => {
-            document.getElementById('editModal').classList.remove('active');
-            editId = null;
-        }
+/* ---------- edit ---------- */
+function openEdit(w) { editId = w.id; $('editThumb').src = w.url; $('editCatSelect').value = w.category; toggle('editModal'); }
+function closeEdit() { toggle('editModal', false); editId = null; }
+$('editCancel').onclick = closeEdit;
+$('editSave').onclick = async e => {
+  const cat = $('editCatSelect').value; if (!editId) return;
+  if (!cat) return toast('Choose a category first', true);
+  const btn = e.currentTarget; busy(btn, true);
+  try { await db.collection('wallpapers').doc(editId).update({ category: cat }); toast('Category updated'); closeEdit(); }
+  catch (err) { toast('Couldn’t update the wallpaper. Try again.', true); }
+  finally { busy(btn, false); }
+};
+$('askOk').onclick = () => answer(true);
+$('askNo').onclick = () => answer(false);
+$('editModal').addEventListener('click', e => { if (e.target.id === 'editModal') closeEdit(); });
+$('askModal').addEventListener('click', e => { if (e.target.id === 'askModal') answer(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeEdit(); if (askResolve) answer(false); } });
 
-        window.saveEdit = async () => {
-            if(!editId) return;
-            const newCat = document.getElementById('editCatSelect').value;
-            if(!newCat) { showToast("Select a category", true); return; }
+/* ---------- upload ---------- */
+const fi = $('fileInput'), drop = $('drop');
+function showFile(f) {
+  if (!f) return;
+  $('pvImg').src = URL.createObjectURL(f); $('pvName').textContent = f.name;
+  $('pvSize').textContent = (f.size / 1048576).toFixed(2) + ' MB';
+  $('preview').classList.add('on'); $('dropTitle').textContent = 'Choose a different image';
+}
+function resetPreview() { $('preview').classList.remove('on'); $('dropTitle').textContent = 'Choose an image'; }
+fi.onchange = () => showFile(fi.files[0]);
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) { const dt = new DataTransfer(); dt.items.add(f); fi.files = dt.files; showFile(f); }
+});
+$('uploadForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = fi.files[0], cat = $('catSelect').value, btn = $('uploadBtn');
+  if (!f) return toast('Choose an image to upload', true);
+  if (!cat) return toast('Choose a category first', true);
+  busy(btn, true);
+  try {
+    const fd = new FormData(); fd.append('image', f);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
+    const json = await res.json();
+    if (!json.success) throw new Error('Image upload failed. Try again.');
+    await db.collection('wallpapers').add({ url: json.data.url, category: cat, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+    toast('Wallpaper uploaded'); e.target.reset(); resetPreview();
+    setTimeout(() => switchTab('dashboard'), 700);
+  } catch (err) { toast(err.message, true); }
+  finally { busy(btn, false); }
+});
 
-            try {
-                await db.collection('wallpapers').doc(editId).update({
-                    category: newCat
-                });
-                showToast("Wallpaper Updated");
-                closeEditModal();
-            } catch(err) {
-                showToast("Error updating", true);
-            }
-        }
-
-        // --- UPLOAD LOGIC ---
-        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            const file = document.getElementById('fileInput').files[0];
-            const cat = document.getElementById('catSelect').value;
-
-            if(!cat) { showToast("Select a category", true); return; }
-
-            btn.classList.add('loading');
-            try {
-                const formData = new FormData();
-                formData.append('image', file);
-                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
-                const json = await res.json();
-                if(!json.success) throw new Error('ImgBB Failed');
-
-                await db.collection('wallpapers').add({
-                    url: json.data.url,
-                    category: cat,
-                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                showToast("Wallpaper Uploaded!");
-                e.target.reset();
-                setTimeout(() => { switchTab('dashboard', document.querySelector('.nav-item:nth-child(1)')); }, 1000);
-
-            } catch(err) { showToast(err.message, true); }
-            finally { btn.classList.remove('loading'); }
-        });
-
-        // --- CATEGORY LOGIC ---
-        document.getElementById('catForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            const name = document.getElementById('newCatName').value.trim();
-            
-            if(!name) return;
-            btn.classList.add('loading');
-
-            try {
-                const existing = await db.collection('categories').where('name', '==', name).get();
-                if(!existing.empty) throw new Error('Category already exists');
-
-                await db.collection('categories').add({ name });
-                showToast("Category Added");
-                document.getElementById('newCatName').value = '';
-            } catch(err) { showToast(err.message, true); }
-            finally { btn.classList.remove('loading'); }
-        });
-
-        window.deleteCategory = async (id, name) => {
-            if(confirm(`Drop category "${name}"?`)) {
-                try {
-                    await db.collection('categories').doc(id).delete();
-                    showToast("Category Dropped");
-                } catch(err) { showToast(err.message, true); }
-            }
-        }
-
-        // --- DELETE WALLPAPER ---
-        window.deleteWall = async (id) => {
-            if(confirm('Delete this wallpaper completely?')) {
-                try {
-                    await db.collection('wallpapers').doc(id).delete();
-                    showToast("Deleted Successfully");
-                } catch(err) { showToast(err.message, true); }
-            }
-        };
-
-        // --- UTILS ---
-        function showToast(msg, isError = false) {
-            const t = document.getElementById('toast');
-            const m = document.getElementById('toastMsg');
-            const i = t.querySelector('span');
-            
-            m.innerText = msg;
-            i.innerText = isError ? 'error' : 'check_circle';
-            i.style.color = isError ? 'var(--error-color)' : 'var(--success-color)';
-            
-            t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 3000);
-        }
-
-    </script>
+/* ---------- categories ---------- */
+$('catForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]'), name = $('newCatName').value.trim();
+  if (!name) return;
+  busy(btn, true);
+  try {
+    const dup = await db.collection('categories').where('name', '==', name).get();
+    if (!dup.empty) throw new Error('That category already exists.');
+    await db.collection('categories').add({ name });
+    toast('Category added'); $('newCatName').value = '';
+  } catch (err) { toast(err.message, true); }
+  finally { busy(btn, false); }
+});
+$('categoryList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const c = cats.find(x => x.id === b.dataset.id); if (!c) return;
+  if (await ask(`Remove “${c.name}”?`, 'Wallpapers already in this category stay as they are.', 'Remove')) {
+    try { await db.collection('categories').doc(c.id).delete(); toast('Category removed'); }
+    catch (err) { toast(err.message, true); }
+  }
+});
+</script>
 </body>
 </html>
