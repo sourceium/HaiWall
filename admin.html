@@ -92,12 +92,18 @@ select.input{appearance:none;padding-right:40px;background-image:url("data:image
 .wall{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-xs)}
 .wall.rise{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
 .wall.out{animation:out .25s var(--ease) forwards}
-.wall-img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--bg-3);transition:transform .4s var(--ease)}
-.wall a{display:block;overflow:hidden}.wall a:hover .wall-img{transform:scale(1.04)}
+.wall a{position:relative;display:block;overflow:hidden;aspect-ratio:3/4}
+.wall a.done{animation:none;background:var(--bg-3)}
+.wall-img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s var(--ease),transform .4s var(--ease)}
+.wall-img.ok{opacity:1}
+.wall a:hover .wall-img{transform:scale(1.04)}
+.wall a.broken::after{content:'Couldn’t load image';position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;color:var(--soft);font-size:12px}
 .wall-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 6px 8px 14px}
 .wall-cat{font:600 14px var(--font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acts{display:flex;flex:none}
 .skel{background:linear-gradient(90deg,var(--bg-3),#f4f8ff,var(--bg-3));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.more{display:none;justify-content:center;margin-top:20px}
+.btn-soft .spin{border-color:rgba(77,67,254,.25);border-top-color:var(--color-primary)}
 .empty{grid-column:1/-1;display:grid;justify-items:center;gap:12px;text-align:center;padding:40px 20px;background:#fff;border-radius:var(--radius-xl);color:var(--soft)}
 .empty .mi{font-size:40px;color:var(--color-primary-300)}.empty b{color:var(--ink);font:600 18px var(--font-sans)}
 
@@ -181,7 +187,7 @@ select.input{appearance:none;padding-right:40px;background-image:url("data:image
       <div class="hero">
         <span class="orb"></span>
         <div class="stats">
-          <div class="stat"><b id="statWalls">0</b><span>Recent wallpapers</span></div>
+          <div class="stat"><b id="statWalls">0</b><span id="statLbl">Wallpapers</span></div>
           <div class="stat"><b id="statCats">0</b><span>Categories</span></div>
         </div>
         <button class="btn btn-primary btn-glow" data-go="upload"><span class="mi">add</span><span class="lbl">Upload wallpaper</span></button>
@@ -189,6 +195,7 @@ select.input{appearance:none;padding-right:40px;background-image:url("data:image
       <div class="sec"><h2>Wallpapers</h2></div>
       <div class="chips" id="chips"></div>
       <div class="grid" id="grid"></div>
+      <div class="more" id="more"><button class="btn btn-soft" id="moreBtn"><span class="lbl">Load more</span><i class="spin"></i></button></div>
     </section>
 
     <section id="tab-upload" class="tab">
@@ -256,7 +263,11 @@ const auth = firebase.auth(), db = firebase.firestore();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let loaded = false, walls = [], cats = [], filter = 'All', editId = null, unsubs = [], first = true, toastTimer, askResolve;
+const PAGE = 24;
+let pageLimit = PAGE, hasMore = false, wallUnsub = null;
+const seen = new Set();
+function imgOk(i) { i.classList.add('ok'); i.parentNode.classList.add('done'); seen.add(i.getAttribute('src')); }
+let loaded = false, allWalls = [], walls = [], cats = [], filter = 'All', editId = null, unsubs = [], first = true, toastTimer, askResolve;
 
 /* ---------- helpers ---------- */
 function toast(msg, isErr) {
@@ -282,7 +293,8 @@ function answer(v) { toggle('askModal', false); if (askResolve) askResolve(v); a
 auth.onAuthStateChanged(user => {
   $('loginView').style.display = user ? 'none' : 'grid';
   $('mainApp').classList.toggle('on', !!user);
-  unsubs.forEach(f => f()); unsubs = [];
+  unsubs.forEach(f => f()); unsubs = []; if (wallUnsub) wallUnsub(); wallUnsub = null;
+  pageLimit = PAGE; hasMore = false; filter = 'All'; allWalls = []; walls = [];
   if (user) { first = true; loaded = false; showSkeleton(); listen(); }
 });
 $('loginForm').addEventListener('submit', async e => {
@@ -310,19 +322,35 @@ function listen() {
     cats = s.docs.map(d => ({ id: d.id, name: d.data().name }));
     const opts = '<option value="" disabled selected>Choose a category</option>' + cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
     $('catSelect').innerHTML = opts; $('editCatSelect').innerHTML = opts;
-    if (filter !== 'All' && !cats.some(c => c.name === filter)) filter = 'All';
+    if (filter !== 'All' && !cats.some(c => c.name === filter)) { filter = 'All'; applyFilter(); }
     drawCats(); drawChips(); drawStats(); drawGrid();
   }, e => toast(e.message, true)));
 
-  unsubs.push(db.collection('wallpapers').orderBy('timestamp', 'desc').limit(20).onSnapshot(s => {
-    walls = s.docs.map(d => ({ id: d.id, ...d.data() })); loaded = true;
-    drawStats(); drawGrid(); first = false;
-  }, e => toast(e.message, true)));
+  listenWalls();
+}
+// Same query as the original (orderBy timestamp desc + limit). "Load more" only raises the limit.
+// Category chips filter the loaded wallpapers in the browser and keep loading pages until the chip has a full page.
+function applyFilter() {
+  walls = filter === 'All' ? allWalls : allWalls.filter(w => w.category === filter);
+  if (filter !== 'All' && hasMore && walls.length < PAGE) { busy($('moreBtn'), true); pageLimit += PAGE; listenWalls(); }
+}
+function listenWalls() {
+  if (wallUnsub) wallUnsub();
+  wallUnsub = db.collection('wallpapers').orderBy('timestamp', 'desc').limit(pageLimit).onSnapshot(s => {
+    allWalls = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    hasMore = s.size >= pageLimit;
+    loaded = true; busy($('moreBtn'), false);
+    applyFilter(); drawStats(); drawGrid(); first = false;
+  }, e => { busy($('moreBtn'), false); toast(e.message, true); });
 }
 function showSkeleton() {
   $('grid').innerHTML = Array(6).fill('<div class="wall"><div class="skel" style="aspect-ratio:3/4"></div><div class="skel" style="height:14px;width:50%;margin:14px;border-radius:8px"></div></div>').join('');
 }
-function drawStats() { $('statWalls').textContent = walls.length; $('statCats').textContent = cats.length; }
+function drawStats() {
+  $('statWalls').textContent = walls.length + (hasMore ? '+' : '');
+  $('statLbl').textContent = filter === 'All' ? 'Wallpapers' : 'In ' + filter;
+  $('statCats').textContent = cats.length;
+}
 function drawChips() {
   $('chips').innerHTML = ['All', ...cats.map(c => c.name)].map(n => `<button class="chip${n === filter ? ' on' : ''}" data-f="${esc(n)}">${esc(n)}</button>`).join('');
 }
@@ -332,18 +360,25 @@ function drawCats() {
 }
 function drawGrid() {
   if (!loaded) return;
-  const list = filter === 'All' ? walls : walls.filter(w => w.category === filter);
+  const list = walls;
+  $('more').style.display = hasMore ? 'flex' : 'none';
+  if (!list.length && hasMore) { showSkeleton(); return; }
   if (!list.length) {
-    $('grid').innerHTML = `<div class="empty"><span class="mi">image</span><b>${walls.length ? 'Nothing in ' + esc(filter) : 'No wallpapers yet'}</b><span>${walls.length ? 'Try another category.' : 'Upload your first wallpaper to see it here.'}</span>${walls.length ? '' : '<button class="btn btn-primary" data-go2>Upload wallpaper</button>'}</div>`;
+    $('grid').innerHTML = `<div class="empty"><span class="mi">image</span><b>${filter !== 'All' ? 'Nothing in ' + esc(filter) : 'No wallpapers yet'}</b><span>${filter !== 'All' ? 'Try another category.' : 'Upload your first wallpaper to see it here.'}</span>${filter !== 'All' ? '' : '<button class="btn btn-primary" data-go2>Upload wallpaper</button>'}</div>`;
     return;
   }
-  $('grid').innerHTML = list.map((w, i) => `<article class="wall${first ? ' rise' : ''}" style="--i:${i}" data-id="${w.id}">
-    <a href="${esc(w.url)}" target="_blank" rel="noopener"><img class="wall-img" src="${esc(w.url)}" alt="${esc(w.category)} wallpaper" loading="lazy"></a>
+  $('grid').innerHTML = list.map((w, i) => { const ok = seen.has(w.url); return `<article class="wall${first ? ' rise' : ''}" style="--i:${i}" data-id="${w.id}">
+    <a class="skel${ok ? ' done' : ''}" href="${esc(w.url)}" target="_blank" rel="noopener"><img class="wall-img${ok ? ' ok' : ''}" src="${esc(w.url)}" alt="${esc(w.category)} wallpaper" loading="lazy" onload="imgOk(this)" onerror="this.parentNode.classList.add('done','broken')"></a>
     <div class="wall-foot"><span class="wall-cat">${esc(w.category)}</span><span class="acts">
       <button class="icon-btn" data-act="edit" aria-label="Change category"><span class="mi">edit</span></button>
-      <button class="icon-btn del" data-act="del" aria-label="Delete wallpaper"><span class="mi">delete</span></button></span></div></article>`).join('');
+      <button class="icon-btn del" data-act="del" aria-label="Delete wallpaper"><span class="mi">delete</span></button></span></div></article>`; }).join('');
 }
-$('chips').addEventListener('click', e => { const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f; drawChips(); drawGrid(); } });
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('[data-f]'); if (!c || c.dataset.f === filter) return;
+  filter = c.dataset.f; applyFilter();
+  drawChips(); drawStats(); drawGrid();
+});
+$('moreBtn').onclick = () => { busy($('moreBtn'), true); pageLimit += PAGE; listenWalls(); };
 $('grid').addEventListener('click', async e => {
   if (e.target.closest('[data-go2]')) return switchTab('upload');
   const b = e.target.closest('[data-act]'); if (!b) return;
