@@ -228,8 +228,8 @@
         .neo-btn:focus-visible, .cat-chip:focus-visible, .wall-card:focus-visible, .theme-opt:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
 
         /* --- CONTENT --- */
-        .content-area { padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 900px; margin: 0 auto; }
-        .category-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px 25px; scrollbar-width: none; }
+        .content-area { padding: 14px 12px calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 1200px; margin: 0 auto; }
+        .category-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 5px 18px; scrollbar-width: none; }
         .category-scroll::-webkit-scrollbar { display: none; }
         .cat-chip {
             padding: 12px 20px; background: var(--surface); border: var(--neo-border);
@@ -239,28 +239,28 @@
         .cat-chip.active { background: var(--accent-blue); color: var(--neo-black); transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink); }
 
         /* --- GRID --- */
-        .wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .wall-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .wall-card {
-            background: var(--surface); border: var(--neo-border); border-radius: 20px;
-            box-shadow: var(--neo-shadow); overflow: hidden; position: relative;
+            background: var(--surface); border: 2px solid var(--ink); border-radius: 12px;
+            box-shadow: 3px 3px 0px var(--ink); overflow: hidden; position: relative;
             aspect-ratio: 9/16; cursor: pointer; transition: 0.15s;
         }
-        .wall-card:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0px var(--ink); }
+        .wall-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px var(--ink); }
         .wall-card.skeleton { cursor: default; background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
         @keyframes shimmer { to { background-position: -200% 0; } }
         .wall-card.broken .img-placeholder { display: none; }
-        .wall-card.broken::after { content: 'Image unavailable'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; opacity: 0.5; }
+        .wall-card.broken::after { content: 'Image unavailable'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; text-align: center; opacity: 0.5; }
 
         .img-placeholder { width: 100%; height: 100%; transition: opacity 0.5s ease-in-out; opacity: 0; object-fit: cover; display: block; }
         .loaded { opacity: 1 !important; }
 
         .card-heart {
-            position: absolute; top: 12px; right: 12px; cursor: pointer;
-            width: 42px; height: 42px; background: var(--surface); border: 2.5px solid var(--ink);
-            border-radius: 12px; display: flex; align-items: center; justify-content: center;
-            box-shadow: 3px 3px 0px var(--ink); z-index: 5;
+            position: absolute; top: 6px; right: 6px; cursor: pointer;
+            width: 30px; height: 30px; background: var(--surface); border: 2px solid var(--ink);
+            border-radius: 9px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 2px 2px 0px var(--ink); z-index: 5;
         }
-        .card-heart .material-symbols-rounded { font-size: 20px; }
+        .card-heart .material-symbols-rounded { font-size: 16px; }
         .card-heart.liked { background: var(--accent-pink); color: var(--neo-black); }
         .card-heart.liked .material-symbols-rounded { font-variation-settings: 'FILL' 1; }
 
@@ -289,7 +289,7 @@
         }
 
         .preview-img {
-            max-width: 100%; max-height: 65vh; max-height: 65dvh; width: auto; object-fit: contain;
+            max-width: 100%; max-height: 65vh; max-height: 65dvh; width: auto; min-width: 0; object-fit: contain;
             border: var(--neo-border); border-radius: 24px;
             box-shadow: 12px 12px 0px var(--ink); margin-bottom: 30px;
         }
@@ -304,6 +304,21 @@
         .btn-yellow { background: var(--accent-yellow); color: var(--neo-black); }
         .btn-ink { background: var(--ink); color: var(--inv-text); }
 
+        /* --- DESKTOP WALLPAPERS --- */
+        .wall-grid.wide { grid-template-columns: repeat(2, 1fr); }
+        .wall-grid.wide .wall-card { aspect-ratio: 16/9; }
+
+        .preview-modal.is-desktop #fullImageWrapper { width: 100%; align-items: center; }
+        .preview-modal.is-desktop .preview-img { max-width: min(1100px, 100%); max-height: 60vh; max-height: 60dvh; border-radius: 16px; }
+        .apply-hint { display: none; margin-top: 18px; max-width: 520px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.7; opacity: 0.75; }
+        .preview-modal.is-desktop .apply-hint { display: block; }
+        body.in-app .preview-modal .apply-hint { display: none; }
+        @media (pointer: coarse) { .preview-modal.is-desktop .apply-hint { display: none; } }
+        /* On a landscape screen, full-screen preview fills it like a real wallpaper */
+        @media (orientation: landscape) {
+            .preview-modal.is-desktop #fullImageWrapper.fs-on .preview-img { width: 100vw; height: 100vh; height: 100dvh; object-fit: cover; }
+        }
+
         /* --- TOAST --- */
         .toast {
             position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -314,7 +329,11 @@
         }
         .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-        @media (min-width: 768px) { .wall-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 600px) {
+            .content-area { padding-left: 20px; padding-right: 20px; }
+            .wall-grid { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 12px; }
+            .wall-grid.wide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+        }
     </style>
 </head>
 <body>
@@ -384,6 +403,7 @@
                 <span class="material-symbols-rounded">download</span> Download
             </button>
         </div>
+        <p class="apply-hint">To apply: download, then right-click the file.<br>Windows: <strong>Set as desktop background</strong> · Mac: <strong>Set Desktop Picture</strong></p>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -578,9 +598,9 @@
             heart.appendChild(icon('favorite'));
             heart.onclick = (e) => { e.stopPropagation(); toggleLike(w.id, heart); };
 
-            card.onclick = () => openModal(w.url);
+            card.onclick = () => openModal(w);
             card.onkeydown = (e) => {
-                if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(w.url); }
+                if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(w); }
             };
             card.append(img, heart);
             return card;
@@ -595,7 +615,7 @@
                 return;
             }
             if (!loaded) {
-                for (let i = 0; i < 6; i++) {
+                for (let i = 0; i < 12; i++) {
                     const s = document.createElement('div');
                     s.className = 'wall-card skeleton';
                     grid.appendChild(s);
@@ -603,6 +623,8 @@
                 return;
             }
 
+            // A category named like "Desktop" gets wide (16:9) cards
+            grid.classList.toggle('wide', /desktop|laptop|\bpc\b/i.test(currentCat));
             const list = showFavorites ? allWallpapers.filter(w => likedIds.includes(w.id))
                 : (currentCat === 'All' ? allWallpapers : allWallpapers.filter(w => w.category === currentCat));
 
@@ -708,9 +730,10 @@
             b.append(icon(app ? 'wallpaper' : 'download'), app ? ' Apply' : ' Download');
         }
 
-        function openModal(url) {
-            currentUrl = url;
-            $('previewImg').src = url;
+        function openModal(w) {
+            currentUrl = w.url;
+            $('previewModal').classList.remove('is-desktop'); // set again once the image loads
+            $('previewImg').src = w.url;
             setDlLabel();
             $('previewModal').classList.add('visible');
             document.body.style.overflow = 'hidden';
@@ -807,6 +830,7 @@
             if (btn.disabled) return;
             btn.disabled = true;
             btn.textContent = 'WAIT...';
+            const desktop = $('previewModal').classList.contains('is-desktop') && matchMedia('(pointer: fine)').matches;
             try {
                 const res = await fetch(currentUrl, { mode: 'cors' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -816,10 +840,10 @@
                 const href = URL.createObjectURL(blob);
                 triggerDownload(href, `HaiWall_${Date.now()}.${ext}`);
                 setTimeout(() => URL.revokeObjectURL(href), 10000);
-                toast('Download started');
+                toast(desktop ? 'Downloading. Right-click the file to set it as wallpaper.' : 'Download started');
             } catch (e) {
                 triggerDownload(currentUrl, '', true); // CORS fallback: open image in a new tab
-                toast('Opened in a new tab. Long-press to save.');
+                toast(desktop ? 'Opened in a new tab. Right-click the image to save.' : 'Opened in a new tab. Long-press to save.');
             } finally {
                 btn.disabled = false;
                 setDlLabel();
@@ -834,8 +858,13 @@
         $('closeBtn').addEventListener('click', closeModal);
         $('previewBtn').addEventListener('click', toggleFullScreen);
         $('downloadBtn').addEventListener('click', downloadWallpaper);
+        $('previewImg').addEventListener('load', (e) => {
+            $('previewModal').classList.toggle('is-desktop', e.target.naturalWidth > e.target.naturalHeight);
+        });
         $('previewImg').addEventListener('click', () => { if (isFS()) exitFS(); });
-        $('previewModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+        $('previewModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget || (e.target === wrapper && !isFS())) closeModal();
+        });
 
         renderCategories();
         render();
