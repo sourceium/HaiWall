@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – HaiWall</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<script>
+/* Same saved theme as the main site, applied before first paint */
+(function(){var p=null;try{p=JSON.parse(localStorage.getItem('haiwall_theme'))}catch(e){}
+var d=p==='dark'||(p!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.setAttribute('data-theme',d?'dark':'light')})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+/* Tokens from super_money.css */
+:root{
+  color-scheme:light;
+  --primary:#4d43fe;--primary-700:#3d33d3;--primary-300:#9aadff;
+  --ink:#1b1b1b;--soft:#63636f;--bg:#eef4fe;--card:#fff;--field:#eef4fe;--tint:#e0eaff;--on-tint:#3124b4;--line:#e3e6ee;--panel:#1b1b1b;--focus:#4d43fe;
+  --error:#d4343a;
+  --font-sans:'Anek Latin',sans-serif;--font-body:'Figtree',sans-serif;
+  --shadow:rgba(74,58,255,.1) 0 6px 16px 0;--glow:rgba(41,30,255,.45) 0 8px 28px 0;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --head:calc(61px + env(safe-area-inset-top));
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --ink:#f1f1f6;--soft:#a9a9ba;--bg:#101017;--card:#191923;--field:#242433;--tint:#29294f;--on-tint:#d3dcff;--line:#2e2e3f;--panel:#2a2a3a;--focus:#9aadff;--error:#e5484d;
+  --shadow:rgba(0,0,0,.35) 0 6px 16px 0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{font-family:var(--font-body);font-size:14px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--font-sans);letter-spacing:-.01em;line-height:1.2}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled,select:disabled{cursor:default;opacity:.5}
+ul{list-style:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mi{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:22px;line-height:1;display:inline-block;white-space:nowrap;font-feature-settings:'liga';font-variation-settings:'FILL' 0,'wght' 400;user-select:none}
+
+/* Buttons & fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;font-weight:600;transition:transform .15s var(--ease),background .2s}
+.btn:not(:disabled):active{transform:scale(.96)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:not(:disabled):hover{background:var(--primary-700)}
+.btn-soft{background:var(--tint);color:var(--on-tint)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-sm{height:38px;padding:0 18px}
+.btn-block{width:100%}
+.spin{display:none;width:18px;height:18px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.btn.loading{pointer-events:none}.btn.loading .spin{display:block}.btn.loading .lbl,.btn.loading>.mi{display:none}
+.field{display:grid;gap:8px;margin-bottom:16px}
+.field label{font-weight:600;font-size:13px}
+.label-row{display:flex;justify-content:space-between;align-items:center}
+.link{color:var(--on-tint);font-weight:600;font-size:13px;padding:4px 0}
+.input{width:100%;height:48px;padding:0 14px;font-size:16px;background:var(--field);border:1.5px solid transparent;border-radius:10px;outline:none;transition:border-color .2s,box-shadow .2s}
+.input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(77,67,254,.18)}
+.input::placeholder{color:var(--soft);opacity:.7}
+select.input{appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238a8a98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.pw{position:relative}.pw .icon-btn{position:absolute;right:4px;top:4px}
+.icon-btn{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--soft);text-decoration:none;transition:background .2s,color .2s}
+.icon-btn:not(:disabled):hover{background:var(--field);color:var(--ink)}
+.icon-btn.del:hover{color:var(--error)}
+
+/* Boot & login */
+.boot{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--soft)}
+.ring{width:22px;height:22px;flex:none;border:2.5px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:400px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);animation:rise .6s var(--ease) both}
+.auth-hero{position:relative;overflow:hidden;background:#1b1b1b;color:#fff;padding:28px 28px 32px}
+.auth-hero h1{font-size:30px;line-height:1.1;margin:28px 0 8px;max-width:220px}
+.auth-hero p{color:#adacbe;max-width:240px;line-height:1.45}
+.orb{position:absolute;right:-48px;top:-48px;width:170px;height:170px;border-radius:50%;background:var(--primary);box-shadow:var(--glow)}
+.mark{width:40px;height:40px;flex:none;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;position:relative}
+.mark .mi{font-variation-settings:'FILL' 1,'wght' 400}
+.auth-body{padding:24px 28px 28px}
+.form-err{color:var(--error);font-weight:600;margin:-4px 0 16px;line-height:1.4}
+.back{display:block;text-align:center;margin-top:20px;color:var(--soft);text-decoration:none;font-weight:500}
+
+/* Shell */
+.top{position:sticky;top:0;z-index:20;height:var(--head);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:env(safe-area-inset-top) 12px 0 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px var(--font-sans)}
+.brand .mark{width:36px;height:36px}
+.brand small{font:600 12px var(--font-body);background:var(--tint);color:var(--on-tint);padding:3px 9px;border-radius:999px}
+.top-acts{display:flex}
+@media(max-width:360px){.top{padding-left:14px;padding-right:6px}.brand small{display:none}}
+.main{max-width:1200px;margin:0 auto;padding:20px 20px calc(110px + env(safe-area-inset-bottom))}
+.tab{display:none}.tab.on{display:block}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.head h2{font-size:26px}.head p{color:var(--soft);margin-top:4px;line-height:1.45}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);max-width:560px}
+
+/* Library */
+.chips{position:sticky;top:var(--head);z-index:10;display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:10px 20px;background:var(--bg);scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:500}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:6px}
+.wall{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--tint)}
+.wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s var(--ease);-webkit-touch-callout:none}
+.wall img.ok{opacity:1}
+.wall.broken::after{content:'Couldn’t load image';position:absolute;inset:0;display:grid;place-items:center;padding:12px;color:var(--soft);font-size:12px}
+.wall-cat{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:4px 10px;border-radius:999px;background:rgba(20,20,28,.74);color:#fff;font:600 12px var(--font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tick{position:absolute!important;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(20,20,28,.4);color:transparent!important;font-size:18px!important;line-height:24px!important;text-align:center;overflow:hidden;display:none!important}
+.selecting .tick{display:block!important}
+.wall.sel{outline:3px solid var(--primary);outline-offset:2px}
+.wall.sel .tick{background:var(--primary);color:#fff!important}
+.skel{background:linear-gradient(90deg,var(--tint),var(--card),var(--tint));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.more{display:flex;justify-content:center;margin-top:20px}
+.empty{grid-column:1/-1;display:grid;justify-items:center;gap:10px;text-align:center;padding:40px 20px;background:var(--card);border-radius:20px;color:var(--soft)}
+.empty .mi{font-size:40px;color:var(--primary-300)}.empty b{color:var(--ink);font:600 18px var(--font-sans)}
+
+/* Upload */
+.drop{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;padding:28px 16px;border:2px dashed var(--primary-300);border-radius:16px;background:var(--field);transition:background .2s,border-color .2s}
+.drop:hover,.drop.over,.drop:focus-within{background:var(--tint);border-color:var(--primary)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop .mi{font-size:40px;color:var(--primary)}.drop b{font:600 16px var(--font-sans)}.drop span:last-child{color:var(--soft);line-height:1.45}
+.queue li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.queue img{width:42px;height:62px;flex:none;object-fit:cover;border-radius:8px;background:var(--tint)}
+.q-info{flex:1;min-width:0}.q-info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q-info span{display:block;color:var(--soft);font-size:12px;margin-top:3px;line-height:1.4}
+.queue li.error .q-info span{color:var(--error)}
+.queue .done-ic{color:#12a37b;margin:0 9px;font-variation-settings:'FILL' 1,'wght' 400}
+.queue .ring{margin:0 9px}
+.bar{height:6px;margin-top:14px;border-radius:999px;background:var(--tint);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .4s var(--ease)}
+.upload-row{display:flex;gap:10px;margin-top:16px}.upload-row .btn-primary{flex:1}
+
+/* Categories */
+.add-row{display:flex;gap:10px}.add-row .input{flex:1;min-width:0}.add-row .btn{padding:0 18px}
+.cat-list{max-width:560px;margin-top:16px;display:grid;gap:8px}
+.cat-list li{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:14px;padding:4px 8px 4px 0}
+.cat-open{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 4px 0 16px;text-align:left}
+.cat-open b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px var(--font-sans)}
+.cat-open .mi{color:var(--soft)}
+.cat-list .cat-none{padding:16px;color:var(--soft)}
+
+/* Navigation & selection bar */
+.nav,.selbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(400px,calc(100% - 32px));display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--panel);box-shadow:0 12px 32px rgba(10,10,20,.3);z-index:30}
+.nav button{position:relative;flex:1;height:54px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b9b8c8;font-size:11px;font-weight:600;transition:background .3s var(--ease),color .2s}
+.nav button.on{background:var(--primary);color:#fff}
+.nav button.on .mi{font-variation-settings:'FILL' 1,'wght' 400}
+.nav em{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#fff;color:#1b1b1b;font:700 11px/18px var(--font-body)}
+.selbar{align-items:center;color:#fff}
+.selbar b{flex:1}
+.selbar .icon-btn{width:48px;height:48px;color:#fff}
+.selbar .icon-btn:not(:disabled):hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* Sheets & toast */
+.scrim{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,6,50,.6);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.on{opacity:1;visibility:visible}
+.sheet{width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:24px 24px calc(24px + env(safe-area-inset-bottom));transform:translateY(48px);transition:transform .35s var(--ease)}
+.scrim.on .sheet{transform:none}
+.sheet h2{font-size:22px;margin-bottom:16px}.sheet p{color:var(--soft);line-height:1.5;margin:-6px 0 20px}
+.sheet-row{display:flex;gap:10px}.sheet-row .btn{flex:1}
+.viewer{padding:0}
+.stage{position:relative;height:62vh;height:62dvh;background:#0f0f14}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(20,20,28,.72);color:#fff;display:grid;place-items:center}
+.arrow.prev{left:8px}.arrow.next{right:8px}.arrow:disabled{display:none}
+.view-info{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 12px 4px 20px}
+.view-info h2{margin:0}.view-info p{margin:4px 0 0;font-size:13px}
+.view-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.act{display:grid;justify-items:center;gap:4px;padding:10px 2px;border-radius:14px;background:var(--field);color:inherit;font-weight:600;font-size:12px;text-decoration:none}
+.act.del{color:var(--error)}
+@media(min-width:600px){.scrim{align-items:center;padding:20px}.sheet{border-radius:20px}.stage{height:min(62vh,640px)}}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-200%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 32px);padding:12px 20px 12px 14px;background:#1b1b1b;color:#fff;border:1px solid #3a3a48;border-radius:24px;font-weight:500;line-height:1.35;z-index:100;box-shadow:0 12px 32px rgba(10,10,20,.3);visibility:hidden;transition:transform .45s var(--ease),visibility .45s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+
+/* Desktop: side navigation */
+@media(min-width:900px){
+  .main{max-width:none;padding:24px 28px 100px 248px}
+  .chips{margin:0 -28px;padding-left:28px;padding-right:28px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .nav{top:var(--head);bottom:0;left:0;transform:none;width:220px;flex-direction:column;gap:6px;padding:16px 12px;border-radius:0;background:var(--card);border-right:1px solid var(--line);box-shadow:none}
+  .nav button{flex:none;height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 16px;font-size:14px;color:var(--soft)}
+  .nav em{position:static;margin-left:auto;background:var(--tint);color:var(--on-tint)}
+  .selbar{left:calc(50% + 110px)}
+}
+@media(max-width:899px){.selecting .nav{display:none}}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.ring,.spin{animation-duration:1.6s!important}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="mi" id="toastIcon">check_circle</span><span id="toastMsg"></span></div>
+
+<div class="boot" id="boot">
+  <span class="mark"><span class="mi">wallpaper</span></span>
+  <i class="ring" id="bootRing"></i>
+  <p id="bootMsg">Opening admin</p>
+  <button type="button" class="btn btn-primary" id="bootRetry" hidden onclick="location.reload()">Reload</button>
+</div>
+
+<!-- Login -->
+<main id="loginView" class="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-hero">
+      <span class="orb"></span>
+      <span class="mark"><span class="mi">wallpaper</span></span>
+      <h1>Sign in to HaiWall admin</h1>
+      <p>Upload and organise the wallpapers in the app.</p>
+    </div>
+    <div class="auth-body">
+      <form id="loginForm">
+        <div class="field"><label for="email">Email</label><input type="email" id="email" class="input" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="pw"><input type="password" id="password" class="input" autocomplete="current-password" required>
+            <button type="button" class="icon-btn" id="pwToggle" aria-label="Show password"><span class="mi">visibility</span></button></div>
+        </div>
+        <p class="form-err" id="loginErr" role="alert" hidden></p>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-block"><span class="lbl">Sign in</span><i class="spin"></i></button>
+      </form>
+      <a href="/" class="back">Back to HaiWall</a>
+    </div>
+  </div>
+</main>
+
+<!-- Admin app -->
+<div id="mainApp" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark"><span class="mi">wallpaper</span></span>HaiWall <small>Admin</small></div>
+    <div class="top-acts">
+      <button type="button" class="icon-btn" id="themeBtn"><span class="mi">dark_mode</span></button>
+      <a class="icon-btn" href="/" target="_blank" rel="noopener" aria-label="View site" title="View site"><span class="mi">open_in_new</span></a>
+      <button type="button" class="icon-btn" id="logoutBtn" aria-label="Sign out" title="Sign out"><span class="mi">logout</span></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section id="tab-dashboard" class="tab on">
+      <div class="head">
+        <div><h2>Wallpapers</h2><p id="summary">Loading</p></div>
+        <button type="button" class="btn btn-soft btn-sm" id="selectBtn" hidden>Select</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="more" id="more" hidden><button type="button" class="btn btn-soft" id="moreBtn"><span class="lbl">Load more</span><i class="spin"></i></button></div>
+    </section>
+
+    <section id="tab-upload" class="tab">
+      <div class="head"><div><h2>Upload wallpapers</h2><p>Add several at once. They all go into one category.</p></div></div>
+      <form id="uploadForm" class="card">
+        <div class="field">
+          <div class="label-row"><label for="catSelect">Category</label><button type="button" class="link" id="newCatLink">New category</button></div>
+          <select id="catSelect" class="input"><option value="">Loading…</option></select>
+        </div>
+        <div class="drop" id="drop"><input type="file" id="fileInput" accept="image/*" multiple aria-label="Choose images">
+          <span class="mi">add_photo_alternate</span><b>Choose images</b><span>Or drop or paste them here. Up to 32 MB each.</span></div>
+        <ul class="queue" id="queue"></ul>
+        <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+        <div class="upload-row">
+          <button type="button" class="btn btn-soft" id="clearBtn" hidden>Clear</button>
+          <button type="submit" class="btn btn-primary" id="uploadBtn" disabled><span class="mi">publish</span><span id="uploadLbl">Upload</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-category" class="tab">
+      <div class="head"><div><h2>Categories</h2><p>Open a category to see its wallpapers.</p></div></div>
+      <form id="catForm" class="card">
+        <div class="field" style="margin:0"><label for="newCatName">New category</label>
+          <div class="add-row"><input type="text" id="newCatName" class="input" placeholder="Abstract, Anime, Nature…" maxlength="40" autocomplete="off" required>
+            <button type="submit" class="btn btn-primary" id="catBtn"><span class="lbl">Add</span><i class="spin"></i></button></div>
+        </div>
+      </form>
+      <ul class="cat-list" id="categoryList"></ul>
+    </section>
+  </div>
+
+  <nav class="nav" aria-label="Sections">
+    <button type="button" class="on" data-tab="dashboard"><span class="mi">photo_library</span>Library</button>
+    <button type="button" data-tab="upload"><span class="mi">cloud_upload</span>Upload<em id="badge" hidden></em></button>
+    <button type="button" data-tab="category"><span class="mi">category</span>Categories</button>
+  </nav>
+
+  <div class="selbar" id="selbar" hidden>
+    <button type="button" class="icon-btn" id="selClose" aria-label="Stop selecting"><span class="mi">close</span></button>
+    <b id="selCount" aria-live="polite">0 selected</b>
+    <button type="button" class="icon-btn" id="selAll" aria-label="Select all shown" title="Select all shown"><span class="mi">select_all</span></button>
+    <button type="button" class="icon-btn" id="selMove" aria-label="Change category" title="Change category"><span class="mi">drive_file_move</span></button>
+    <button type="button" class="icon-btn" id="selDel" aria-label="Delete selected" title="Delete"><span class="mi">delete</span></button>
+  </div>
+</div>
+
+<!-- Viewer -->
+<div class="scrim" id="viewModal"><div class="sheet viewer" role="dialog" aria-modal="true" aria-labelledby="viewCat">
+  <div class="stage" id="stage"><img id="viewImg" alt="">
+    <button type="button" class="arrow prev" id="viewPrev" aria-label="Previous wallpaper"><span class="mi">chevron_left</span></button>
+    <button type="button" class="arrow next" id="viewNext" aria-label="Next wallpaper"><span class="mi">chevron_right</span></button>
+  </div>
+  <div class="view-info">
+    <div><h2 id="viewCat"></h2><p id="viewMeta"></p><p id="viewSize"></p></div>
+    <button type="button" class="icon-btn" id="viewClose" aria-label="Close"><span class="mi">close</span></button>
+  </div>
+  <div class="view-acts">
+    <button type="button" class="act" id="viewCopy"><span class="mi">link</span>Copy link</button>
+    <a class="act" id="viewOpen" target="_blank" rel="noopener"><span class="mi">open_in_new</span>Open</a>
+    <button type="button" class="act" id="viewMove"><span class="mi">drive_file_move</span>Category</button>
+    <button type="button" class="act del" id="viewDel"><span class="mi">delete</span>Delete</button>
+  </div>
+</div></div>
+
+<!-- Change category sheet -->
+<div class="scrim" id="editModal"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <h2 id="editTitle">Change category</h2>
+  <div class="field"><label for="editCatSelect">Category</label><select id="editCatSelect" class="input"></select></div>
+  <div class="sheet-row"><button type="button" class="btn btn-soft" id="editCancel">Cancel</button><button type="button" class="btn btn-primary" id="editSave"><span class="lbl">Save changes</span><i class="spin"></i></button></div>
+</div></div>
+
+<!-- Confirm sheet -->
+<div class="scrim" id="askModal"><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askText">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <div class="sheet-row"><button type="button" class="btn btn-soft" id="askNo">Cancel</button><button type="button" class="btn btn-danger" id="askOk">Delete</button></div>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA3iAckaN25G8NYyfIyorlhR7FBWg5Pem8",
+  authDomain: "projectogram-7a612.firebaseapp.com",
+  databaseURL: "https://projectogram-7a612-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "projectogram-7a612",
+  storageBucket: "projectogram-7a612.firebasestorage.app",
+  messagingSenderId: "32980242072",
+  appId: "1:32980242072:web:99810b18af016ed9b98aed"
+};
+const IMGBB_API_KEY = "8a0ad95f295ec9eb624863c59b6f9ebb";
+const MAX_BYTES = 32 * 1024 * 1024; // ImgBB limit per image
+const PAGE = 24;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const busy = (b, on) => b.classList.toggle('loading', on);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+let auth, db;
+try {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth(); db = firebase.firestore();
+} catch (e) {
+  $('bootRing').hidden = true; $('bootRetry').hidden = false;
+  $('bootMsg').textContent = 'Couldn’t connect. Check your internet, then reload.';
+}
+
+let pageLimit = PAGE, hasMore = false, loaded = false, loadError = '', allWalls = [], walls = [], cats = [], filter = 'All';
+let unsubs = [], wallUnsub = null, session = 0;
+let selecting = false, viewId = null, editIds = [];
+let queue = [], uploading = false, queueId = 0, backToUpload = false;
+const selected = new Set(), seen = new Set();
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, isErr) {
+  $('toastMsg').textContent = msg;
+  const i = $('toastIcon'); i.textContent = isErr ? 'error' : 'check_circle'; i.style.color = isErr ? '#ff7b80' : '#3be0b3';
+  $('toast').classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), isErr ? 5000 : 2800);
+}
+
+/* ---------- sheets (Back button and Escape close the top one) ---------- */
+const sheets = [];
+let hasEntry = false, skipPop = 0;
+const topSheet = () => sheets.length ? sheets[sheets.length - 1].el.id : '';
+function syncSheets() {
+  $('mainApp').inert = sheets.length > 0;
+  sheets.forEach((s, i) => s.el.inert = i < sheets.length - 1);
+  document.body.style.overflow = sheets.length ? 'hidden' : '';
+}
+function openSheet(id, focusId, onClose) {
+  const el = $(id);
+  if (sheets.some(s => s.el === el)) return;
+  sheets.push({ el, onClose, opener: document.activeElement });
+  el.classList.add('on'); syncSheets();
+  if (!hasEntry) { history.pushState({ sheet: 1 }, ''); hasEntry = true; }
+  setTimeout(() => $(focusId).focus(), 60);
+}
+function closeSheet(id) {
+  const i = sheets.findIndex(s => s.el.id === id);
+  if (i < 0) return;
+  const [s] = sheets.splice(i, 1);
+  s.el.classList.remove('on'); s.el.inert = false; syncSheets();
+  if (s.onClose) s.onClose();
+  if (s.opener && s.opener.isConnected) s.opener.focus({ preventScroll: true });
+  setTimeout(() => { if (!sheets.length && hasEntry) { hasEntry = false; skipPop++; history.back(); } }, 0);
+}
+addEventListener('popstate', () => {
+  if (skipPop) { skipPop--; return; }
+  hasEntry = false;
+  if (!sheets.length) return;
+  closeSheet(topSheet());
+  if (sheets.length) { history.pushState({ sheet: 1 }, ''); hasEntry = true; }
+});
+
+let askResolve = null;
+function ask(title, text, okLabel, danger = true) {
+  $('askTitle').textContent = title; $('askText').textContent = text;
+  $('askOk').textContent = okLabel; $('askOk').className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+  openSheet('askModal', 'askNo', () => { const r = askResolve; askResolve = null; if (r) r(false); });
+  return new Promise(r => askResolve = r);
+}
+function answer(v) { const r = askResolve; askResolve = null; closeSheet('askModal'); if (r) r(v); }
+$('askOk').onclick = () => answer(true);
+$('askNo').onclick = () => answer(false);
+$('editCancel').onclick = () => closeSheet('editModal');
+$('viewClose').onclick = () => closeSheet('viewModal');
+['viewModal', 'editModal', 'askModal'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) closeSheet(id); }));
+
+/* ---------- theme ---------- */
+function paintTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  $('themeBtn').querySelector('.mi').textContent = dark ? 'light_mode' : 'dark_mode';
+  const label = dark ? 'Use light theme' : 'Use dark theme';
+  $('themeBtn').setAttribute('aria-label', label); $('themeBtn').title = label;
+  document.querySelector('meta[name=theme-color]').content = dark ? '#191923' : '#ffffff';
+}
+$('themeBtn').onclick = () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  store.set('haiwall_theme', JSON.stringify(next));
+  paintTheme();
+};
+paintTheme();
+
+/* ---------- navigation ---------- */
+const TABS = ['dashboard', 'upload', 'category'];
+const currentTab = () => document.querySelector('.tab.on').id.slice(4);
+function switchTab(name) {
+  if (selecting) setSelecting(false);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + name));
+  document.querySelectorAll('.nav button').forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('on', on);
+    on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  });
+  history.replaceState(history.state, '', name === 'dashboard' ? location.pathname + location.search : '#' + name);
+  scrollTo(0, 0);
+}
+document.querySelector('.nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  backToUpload = false; switchTab(b.dataset.tab);
+});
+
+/* ---------- auth ---------- */
+if (auth) auth.onAuthStateChanged(user => {
+  $('boot').hidden = true;
+  $('loginView').hidden = !!user;
+  $('mainApp').hidden = !user;
+  resetState();
+  if (user) {
+    const tab = location.hash.slice(1);
+    switchTab(TABS.includes(tab) ? tab : 'dashboard');
+    showSkeleton(); listen();
+  }
+});
+function resetState() {
+  session++;
+  [...sheets].reverse().forEach(s => closeSheet(s.el.id));
+  unsubs.forEach(f => f()); unsubs = [];
+  if (wallUnsub) wallUnsub(); wallUnsub = null;
+  pageLimit = PAGE; hasMore = false; loaded = false; loadError = ''; filter = 'All'; allWalls = []; walls = []; cats = [];
+  setSelecting(false);
+  queue.forEach(q => URL.revokeObjectURL(q.src)); queue = []; uploading = false;
+  $('bar').hidden = true; $('summary').textContent = 'Loading'; $('selectBtn').hidden = true; $('more').hidden = true;
+  drawQueue();
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('loginBtn'), err = $('loginErr'); err.hidden = true; busy(btn, true);
+  try {
+    await auth.signInWithEmailAndPassword($('email').value.trim(), $('password').value);
+    $('password').value = '';
+  } catch (x) {
+    const wrong = 'Email or password is incorrect.';
+    err.textContent = {
+      'auth/invalid-credential': wrong, 'auth/wrong-password': wrong, 'auth/user-not-found': wrong, 'auth/invalid-login-credentials': wrong,
+      'auth/too-many-requests': 'Too many attempts. Wait a few minutes, then try again.',
+      'auth/network-request-failed': 'No connection. Check your internet, then try again.'
+    }[x.code] || x.message;
+    err.hidden = false;
+  } finally { busy(btn, false); }
+});
+$('pwToggle').onclick = () => {
+  const p = $('password'), show = p.type === 'password'; p.type = show ? 'text' : 'password';
+  $('pwToggle').querySelector('.mi').textContent = show ? 'visibility_off' : 'visibility';
+  $('pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+$('logoutBtn').onclick = async () => {
+  const text = uploading ? 'Uploads that haven’t finished will stop.' : 'You’ll need your password to sign in again.';
+  if (await ask('Sign out?', text, 'Sign out', false)) { await auth.signOut(); toast('Signed out'); }
+};
+
+/* ---------- data ---------- */
+function listen() {
+  unsubs.push(db.collection('categories').orderBy('name').onSnapshot(s => {
+    cats = s.docs.map(d => ({ id: d.id, name: d.data().name }));
+    fillSelect($('catSelect'), $('catSelect').value || store.get('haiwall_admin_cat'));
+    fillSelect($('editCatSelect'), $('editCatSelect').value);
+    if (filter !== 'All' && !cats.some(c => c.name === filter)) { filter = 'All'; applyFilter(); }
+    drawCats(); drawChips(); drawGrid();
+  }, e => toast(e.message, true)));
+  listenWalls();
+}
+// Same query as before (orderBy timestamp desc + limit). "Load more" only raises the limit.
+// Category chips filter in the browser and keep loading pages until the chip has a full page.
+function listenWalls() {
+  if (wallUnsub) wallUnsub();
+  loadError = '';
+  wallUnsub = db.collection('wallpapers').orderBy('timestamp', 'desc').limit(pageLimit).onSnapshot(s => {
+    allWalls = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    hasMore = s.size >= pageLimit;
+    loaded = true; busy($('moreBtn'), false);
+    applyFilter(); drawGrid();
+  }, e => { busy($('moreBtn'), false); loadError = e.message; drawGrid(); toast(e.message, true); });
+}
+function applyFilter() {
+  walls = filter === 'All' ? allWalls : allWalls.filter(w => w.category === filter);
+  if (filter !== 'All' && hasMore && walls.length < PAGE) { busy($('moreBtn'), true); pageLimit += PAGE; listenWalls(); }
+}
+function setFilter(name) {
+  if (name !== filter) { filter = name; selected.clear(); applyFilter(); }
+  drawChips(); drawGrid();
+}
+$('moreBtn').onclick = () => { busy($('moreBtn'), true); pageLimit += PAGE; listenWalls(); };
+
+/* ---------- library ---------- */
+const showSkeleton = () => $('grid').innerHTML = '<div class="wall skel"></div>'.repeat(6);
+function added(w) {
+  const d = w.timestamp && w.timestamp.toDate ? w.timestamp.toDate() : null;
+  return d ? 'Added ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Added just now';
+}
+function imgOk(i) { i.classList.add('ok'); i.parentNode.classList.remove('skel'); seen.add(i.getAttribute('src')); }
+function imgFail(i) { i.parentNode.classList.remove('skel'); i.parentNode.classList.add('broken'); }
+function emptyState(icon, title, text, action, label) {
+  return `<div class="empty"><span class="mi">${icon}</span><b>${esc(title)}</b><span>${esc(text)}</span>${action ? `<button type="button" class="btn btn-primary" data-empty="${action}">${label}</button>` : ''}</div>`;
+}
+function drawChips() {
+  $('chips').innerHTML = ['All', ...cats.map(c => c.name)].map(n => `<button type="button" class="chip${n === filter ? ' on' : ''}" aria-pressed="${n === filter}" data-f="${esc(n)}">${esc(n)}</button>`).join('');
+}
+function drawGrid() {
+  if (!loaded && !loadError) return;
+  const grid = $('grid');
+  if (!loaded) {
+    $('summary').textContent = 'Not loaded';
+    grid.innerHTML = emptyState('cloud_off', 'Couldn’t load wallpapers', loadError, 'retry', 'Try again');
+    return;
+  }
+  const n = walls.length + (hasMore ? '+' : '');
+  const one = walls.length === 1 && !hasMore;
+  $('summary').textContent = filter === 'All'
+    ? `${n} ${one ? 'wallpaper' : 'wallpapers'} in ${count(cats.length, 'category', 'categories')}`
+    : `${n} in ${filter}`;
+  $('more').hidden = !hasMore;
+  $('selectBtn').hidden = !walls.length && !selecting;
+  selected.forEach(id => { if (!walls.some(w => w.id === id)) selected.delete(id); });
+
+  if (viewId && !walls.some(w => w.id === viewId)) closeSheet('viewModal');
+  else if (viewId) paintViewer();
+
+  if (!walls.length && hasMore) { showSkeleton(); return; }
+  if (!walls.length) {
+    if (selecting) setSelecting(false);
+    grid.innerHTML = filter === 'All'
+      ? emptyState('image', 'No wallpapers yet', 'Upload your first wallpaper to see it here.', 'upload', 'Upload wallpapers')
+      : emptyState('image', 'Nothing in ' + filter, 'Upload to this category, or pick another.', 'upload', 'Upload wallpapers');
+    return;
+  }
+  grid.innerHTML = walls.map(w => {
+    const url = safeUrl(w.url), ok = seen.has(url);
+    return `<button type="button" class="wall${ok ? '' : ' skel'}" data-id="${esc(w.id)}" aria-label="${esc(w.category)} wallpaper. ${added(w)}">
+      <img class="${ok ? 'ok' : ''}" src="${esc(url)}" alt="" loading="lazy" onload="imgOk(this)" onerror="imgFail(this)">
+      <span class="wall-cat">${esc(w.category || 'No category')}</span><span class="mi tick" aria-hidden="true">check</span></button>`;
+  }).join('');
+  drawSelection();
+}
+$('chips').addEventListener('click', e => { const c = e.target.closest('[data-f]'); if (c) setFilter(c.dataset.f); });
+$('grid').addEventListener('click', e => {
+  const empty = e.target.closest('[data-empty]');
+  if (empty) {
+    if (empty.dataset.empty === 'retry') { showSkeleton(); listenWalls(); }
+    else { if (filter !== 'All') $('catSelect').value = filter; switchTab('upload'); }
+    return;
+  }
+  const card = e.target.closest('[data-id]'); if (!card) return;
+  const id = card.dataset.id;
+  if (!selecting) return openViewer(id);
+  selected.has(id) ? selected.delete(id) : selected.add(id);
+  drawSelection();
+});
+// Long press starts selecting on touch screens
+$('grid').addEventListener('contextmenu', e => {
+  const card = e.target.closest('[data-id]');
+  if (!card || !matchMedia('(pointer: coarse)').matches) return;
+  e.preventDefault();
+  if (!selecting) setSelecting(true, card.dataset.id);
+});
+
+/* ---------- selection ---------- */
+function setSelecting(on, id) {
+  selecting = on; selected.clear(); if (on && id) selected.add(id);
+  $('mainApp').classList.toggle('selecting', on);
+  $('selbar').hidden = !on;
+  $('selectBtn').textContent = on ? 'Done' : 'Select';
+  drawSelection();
+}
+function drawSelection() {
+  document.querySelectorAll('.wall[data-id]').forEach(c => {
+    const on = selected.has(c.dataset.id);
+    c.classList.toggle('sel', on);
+    selecting ? c.setAttribute('aria-pressed', on) : c.removeAttribute('aria-pressed');
+  });
+  $('selCount').textContent = selected.size + ' selected';
+  $('selMove').disabled = $('selDel').disabled = !selected.size;
+}
+$('selectBtn').onclick = () => setSelecting(!selecting);
+$('selClose').onclick = () => setSelecting(false);
+$('selAll').onclick = () => { walls.forEach(w => selected.add(w.id)); drawSelection(); };
+$('selMove').onclick = () => openMove([...selected]);
+$('selDel').onclick = async () => {
+  const ids = [...selected]; if (!ids.length) return;
+  const what = count(ids.length, 'wallpaper');
+  if (!await ask(`Delete ${what}?`, 'This removes them from HaiWall for everyone and can’t be undone.', 'Delete')) return;
+  setSelecting(false);
+  try { await writeAll(ids, (batch, ref) => batch.delete(ref)); toast(`${what} deleted`); }
+  catch (err) { toast(err.message, true); }
+};
+async function writeAll(ids, op) {
+  for (let i = 0; i < ids.length; i += 400) {
+    const batch = db.batch();
+    ids.slice(i, i + 400).forEach(id => op(batch, db.collection('wallpapers').doc(id)));
+    await batch.commit();
+  }
+}
+
+/* ---------- viewer ---------- */
+function openViewer(id) {
+  viewId = id; paintViewer();
+  openSheet('viewModal', 'viewClose', () => { viewId = null; $('viewImg').removeAttribute('src'); });
+}
+function paintViewer() {
+  const i = walls.findIndex(w => w.id === viewId); if (i < 0) return;
+  const w = walls[i], url = safeUrl(w.url), img = $('viewImg');
+  if (img.getAttribute('src') !== url) { $('viewSize').textContent = ''; img.src = url; }
+  img.alt = `${w.category} wallpaper`;
+  $('viewCat').textContent = w.category || 'No category';
+  $('viewMeta').textContent = added(w);
+  $('viewOpen').href = url;
+  $('viewPrev').disabled = i === 0;
+  $('viewNext').disabled = i === walls.length - 1;
+}
+$('viewImg').onload = e => $('viewSize').textContent = `${e.target.naturalWidth} × ${e.target.naturalHeight} px`;
+function step(d) {
+  const w = walls[walls.findIndex(x => x.id === viewId) + d];
+  if (w) { viewId = w.id; paintViewer(); }
+}
+$('viewPrev').onclick = () => step(-1);
+$('viewNext').onclick = () => step(1);
+let touchX = null;
+$('stage').addEventListener('touchstart', e => touchX = e.touches.length === 1 ? e.touches[0].clientX : null, { passive: true });
+$('stage').addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+});
+$('viewCopy').onclick = async () => {
+  const w = walls.find(x => x.id === viewId); if (!w) return;
+  try { await navigator.clipboard.writeText(w.url); toast('Link copied'); }
+  catch (e) { toast('Couldn’t copy. Use Open and copy the address.', true); }
+};
+$('viewMove').onclick = () => openMove([viewId]);
+$('viewDel').onclick = async () => {
+  const id = viewId;
+  if (!await ask('Delete this wallpaper?', 'This removes it from HaiWall for everyone and can’t be undone.', 'Delete')) return;
+  const i = walls.findIndex(w => w.id === id), next = walls[i + 1] || walls[i - 1];
+  if (next) { viewId = next.id; paintViewer(); } else closeSheet('viewModal');
+  try { await db.collection('wallpapers').doc(id).delete(); toast('Wallpaper deleted'); }
+  catch (err) { toast(err.message, true); }
+};
+
+/* ---------- change category ---------- */
+function fillSelect(sel, keep) {
+  sel.innerHTML = '<option value="" disabled>Choose a category</option>' + cats.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  sel.value = cats.some(c => c.name === keep) ? keep : '';
+}
+function openMove(ids) {
+  if (!ids.length) return;
+  editIds = ids;
+  const names = new Set(walls.filter(w => ids.includes(w.id)).map(w => w.category));
+  fillSelect($('editCatSelect'), names.size === 1 ? [...names][0] : '');
+  $('editTitle').textContent = ids.length > 1 ? `Change category for ${ids.length} wallpapers` : 'Change category';
+  openSheet('editModal', 'editCatSelect');
+}
+$('editSave').onclick = async () => {
+  const cat = $('editCatSelect').value, ids = editIds.slice(), btn = $('editSave');
+  if (!cat) return toast('Choose a category first', true);
+  busy(btn, true);
+  try {
+    await writeAll(ids, (batch, ref) => batch.update(ref, { category: cat }));
+    toast(ids.length > 1 ? `Category changed for ${ids.length} wallpapers` : 'Category changed');
+    closeSheet('editModal');
+    if (selecting) setSelecting(false);
+  } catch (err) { toast('Couldn’t change the category. Try again.', true); }
+  finally { busy(btn, false); }
+};
+
+/* ---------- upload ---------- */
+const fileInput = $('fileInput'), drop = $('drop');
+function addFiles(list) {
+  const skipped = [];
+  for (const f of list) {
+    if (!f.type.startsWith('image/')) skipped.push(`${f.name} isn’t an image`);
+    else if (f.size > MAX_BYTES) skipped.push(`${f.name} is over 32 MB`);
+    else if (!queue.some(q => q.file.name === f.name && q.file.size === f.size && q.file.lastModified === f.lastModified))
+      queue.push({ id: ++queueId, file: f, src: URL.createObjectURL(f), state: 'ready', dims: '', low: false, url: '', error: '' });
+  }
+  if (skipped.length) toast(skipped.length === 1 ? skipped[0] : `${skipped.length} files skipped. Use images up to 32 MB.`, true);
+  drawQueue();
+}
+function queueText(q) {
+  if (q.state === 'error') return q.error;
+  if (q.state === 'uploading') return 'Uploading';
+  if (q.state === 'done') return 'Uploaded';
+  const size = q.file.size < 1048576 ? Math.ceil(q.file.size / 1024) + ' KB' : (q.file.size / 1048576).toFixed(1) + ' MB';
+  return (q.dims ? q.dims + ' px, ' : '') + size + (q.low ? '. Low resolution' : '');
+}
+function measure(img, id) {
+  const q = queue.find(x => x.id === id); if (!q || q.dims) return;
+  q.dims = `${img.naturalWidth} × ${img.naturalHeight}`;
+  q.low = Math.min(img.naturalWidth, img.naturalHeight) < 720;
+  img.parentNode.querySelector('.q-info span').textContent = queueText(q);
+}
+function drawQueue() {
+  $('queue').innerHTML = queue.map(q => `<li class="${q.state}">
+    <img src="${q.src}" alt="" onload="measure(this, ${q.id})">
+    <div class="q-info"><b>${esc(q.file.name)}</b><span>${esc(queueText(q))}</span></div>
+    ${q.state === 'uploading' ? '<i class="ring"></i>'
+      : q.state === 'done' ? '<span class="mi done-ic">check_circle</span>'
+      : `<button type="button" class="icon-btn" data-rm="${q.id}" aria-label="Remove ${esc(q.file.name)}"><span class="mi">close</span></button>`}
+  </li>`).join('');
+  const waiting = queue.filter(q => q.state === 'ready' || q.state === 'error');
+  const failed = waiting.filter(q => q.state === 'error').length;
+  $('uploadBtn').disabled = uploading || !waiting.length;
+  if (!uploading) $('uploadLbl').textContent = !waiting.length ? 'Upload' : failed === waiting.length ? `Retry ${count(failed, 'upload')}` : `Upload ${count(waiting.length, 'wallpaper')}`;
+  $('clearBtn').hidden = uploading || !queue.length;
+  $('catSelect').disabled = uploading;
+  const left = queue.filter(q => q.state !== 'done').length;
+  $('badge').hidden = !left; $('badge').textContent = left;
+}
+$('queue').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const q = queue.find(x => x.id === +b.dataset.rm);
+  URL.revokeObjectURL(q.src);
+  queue = queue.filter(x => x !== q); drawQueue();
+});
+$('clearBtn').onclick = () => { queue.forEach(q => URL.revokeObjectURL(q.src)); queue = []; drawQueue(); };
+fileInput.onchange = () => { addFiles(fileInput.files); fileInput.value = ''; };
+$('catSelect').onchange = e => store.set('haiwall_admin_cat', e.target.value);
+$('newCatLink').onclick = () => { backToUpload = true; switchTab('category'); $('newCatName').focus(); };
+
+// Drop or paste images anywhere
+const hasFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+const canAdd = () => !$('mainApp').hidden && !sheets.length;
+addEventListener('dragenter', e => { if (!hasFiles(e) || !canAdd()) return; e.preventDefault(); if (currentTab() !== 'upload') switchTab('upload'); drop.classList.add('over'); });
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); drop.classList.remove('over');
+  if (canAdd()) { switchTab('upload'); addFiles(e.dataTransfer.files); }
+});
+addEventListener('paste', e => {
+  const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
+  if (!files.length || !canAdd()) return;
+  e.preventDefault(); switchTab('upload'); addFiles(files);
+});
+
+async function sendImage(file) {
+  const fd = new FormData(); fd.append('image', file);
+  const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: fd });
+  const json = await res.json().catch(() => null);
+  if (!json || !json.success) throw new Error((json && json.error && json.error.message) || 'Image upload failed');
+  return json.data.url;
+}
+$('uploadForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (uploading) return;
+  const items = queue.filter(q => q.state === 'ready' || q.state === 'error'), cat = $('catSelect').value;
+  if (!items.length) return toast('Choose images to upload', true);
+  if (!cat) { $('catSelect').focus(); return toast('Choose a category first', true); }
+  const run = session;
+  let done = 0, failed = 0;
+  uploading = true; store.set('haiwall_admin_cat', cat);
+  items.forEach(q => { q.state = 'ready'; q.error = ''; });
+  $('bar').hidden = false;
+  for (const [i, q] of items.entries()) {
+    if (!queue.includes(q)) continue; // removed while waiting
+    q.state = 'uploading';
+    $('uploadLbl').textContent = `Uploading ${i + 1} of ${items.length}`;
+    $('barFill').style.width = (i / items.length * 100) + '%';
+    drawQueue();
+    try {
+      if (!q.url) q.url = await sendImage(q.file); // a retry never uploads the same image twice
+      if (run !== session) return;
+      await db.collection('wallpapers').add({ url: q.url, category: cat, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+      q.state = 'done'; done++;
+    } catch (err) {
+      q.state = 'error'; failed++;
+      q.error = err instanceof TypeError ? 'No connection' : err.message;
+    }
+    if (run !== session) return;
+  }
+  $('barFill').style.width = '100%';
+  uploading = false;
+  queue.filter(q => q.state === 'done').forEach(q => URL.revokeObjectURL(q.src));
+  queue = queue.filter(q => q.state !== 'done');
+  $('bar').hidden = true; $('barFill').style.width = '0';
+  drawQueue();
+  if (failed) return toast(`${done} uploaded, ${failed} failed. Retry them below.`, true);
+  toast(`${count(done, 'wallpaper')} uploaded`);
+  if (!queue.length) setTimeout(() => { if (currentTab() === 'upload' && !queue.length) { setFilter('All'); switchTab('dashboard'); } }, 700);
+});
+addEventListener('beforeunload', e => { if (uploading) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- categories ---------- */
+function drawCats() {
+  $('categoryList').innerHTML = cats.length ? cats.map(c => `<li>
+    <button type="button" class="cat-open" data-open="${esc(c.name)}"><b>${esc(c.name)}</b><span class="mi">chevron_right</span></button>
+    <button type="button" class="icon-btn del" data-del="${esc(c.id)}" aria-label="Remove ${esc(c.name)}"><span class="mi">delete</span></button></li>`).join('')
+    : '<li class="cat-none">No categories yet. Add your first one above.</li>';
+}
+$('catForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('catBtn'), name = $('newCatName').value.trim();
+  if (!name) return;
+  busy(btn, true);
+  try {
+    if (name.toLowerCase() === 'all') throw new Error('“All” is already used for every wallpaper. Pick another name.');
+    if (cats.some(c => String(c.name).toLowerCase() === name.toLowerCase())) throw new Error('That category already exists.');
+    const dup = await db.collection('categories').where('name', '==', name).get();
+    if (!dup.empty) throw new Error('That category already exists.');
+    await db.collection('categories').add({ name });
+    toast('Category added'); $('newCatName').value = '';
+    if (backToUpload) {
+      backToUpload = false; $('catSelect').value = name; store.set('haiwall_admin_cat', name); switchTab('upload');
+    }
+  } catch (err) { toast(err.message, true); }
+  finally { busy(btn, false); }
+});
+$('categoryList').addEventListener('click', async e => {
+  const open = e.target.closest('[data-open]');
+  if (open) { setFilter(open.dataset.open); return switchTab('dashboard'); }
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const c = cats.find(x => x.id === b.dataset.del); if (!c) return;
+  if (await ask(`Remove “${c.name}”?`, 'Wallpapers already in this category stay as they are.', 'Remove')) {
+    try { await db.collection('categories').doc(c.id).delete(); toast('Category removed'); }
+    catch (err) { toast(err.message, true); }
+  }
+});
+
+/* ---------- keyboard & connection ---------- */
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (sheets.length) closeSheet(topSheet());
+    else if (selecting) setSelecting(false);
+  } else if (topSheet() === 'viewModal' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) step(e.key === 'ArrowLeft' ? -1 : 1);
+});
+addEventListener('offline', () => toast('You’re offline. Uploads need a connection.', true));
+addEventListener('online', () => toast('Back online'));
+</script>
+</body>
+</html>
