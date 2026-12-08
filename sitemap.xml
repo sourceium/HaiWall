@@ -10,4 +10,14 @@
       <image:title>HaiWall – Free Premium HD &amp; 4K Wallpapers</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://haiwall.vercel.app/install/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://haiwall.vercel.app/banner.png</image:loc>
+      <image:title>Install HaiWall – Android App &amp; Web App</image:title>
+    </image:image>
+  </url>
 </urlset>
