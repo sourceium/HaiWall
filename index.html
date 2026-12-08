@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
+    <meta name="theme-color" content="#FEF08A">
+
     <!-- --- SEO METADATA --- -->
     <title>HaiWall – Download Premium Wallpapers</title>
     <meta name="description" content="Discover a curated collection of high-quality premium wallpapers. High-resolution aesthetic visuals for mobile and desktop. Free downloads on HaiWall.">
@@ -15,10 +16,13 @@
     <!-- --- FAVICON --- -->
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
-    
+
     <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Space+Grotesk:wght@700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+    <!-- FILL axis is a range (0..1) so both outline and filled icons work -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" />
 
     <style>
         :root {
@@ -38,6 +42,9 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { background-color: var(--bg-secondary); color: var(--neo-black); font-family: var(--font-ui); overflow-x: hidden; }
+        button { font-family: inherit; color: inherit; }
+        .material-symbols-rounded { font-variation-settings: 'FILL' 0; user-select: none; }
+        body.in-app img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
 
         /* --- BRANDING --- */
         .brand-container { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
@@ -54,14 +61,15 @@
             display: flex; align-items: center; justify-content: center;
             transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
         }
-        #splash-screen.hidden { transform: translateY(-100%); }
+        #splash-screen.hidden { transform: translateY(-100%); pointer-events: none; }
         .loader { width: 40px; height: 40px; border: 5px solid var(--neo-black); border-bottom-color: transparent; border-radius: 50%; animation: rotation 1s linear infinite; margin-top: 20px; }
         @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         /* --- HEADER --- */
-        .main-header { 
-            display: flex; align-items: center; justify-content: space-between; 
-            padding: 15px 24px; background: white; border-bottom: var(--neo-border);
+        .main-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: calc(15px + env(safe-area-inset-top, 0px)) 24px 15px;
+            background: white; border-bottom: var(--neo-border);
             position: sticky; top: 0; z-index: 100;
         }
 
@@ -72,16 +80,18 @@
         }
         .neo-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--neo-black); }
         .neo-btn.active { background: var(--accent-pink); }
+        #favToggleBtn.active .material-symbols-rounded { font-variation-settings: 'FILL' 1; }
         .icon-btn { width: 50px; height: 50px; }
+        .neo-btn:focus-visible, .cat-chip:focus-visible, .wall-card:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 3px; }
 
         /* --- CONTENT --- */
-        .content-area { padding: 20px; max-width: 900px; margin: 0 auto; }
+        .content-area { padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 900px; margin: 0 auto; }
         .category-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px 25px; scrollbar-width: none; }
         .category-scroll::-webkit-scrollbar { display: none; }
         .cat-chip {
             padding: 12px 20px; background: white; border: var(--neo-border);
             border-radius: 50px; font-weight: 800; font-size: 13px; text-transform: uppercase;
-            box-shadow: 4px 4px 0px var(--neo-black); white-space: nowrap;
+            box-shadow: 4px 4px 0px var(--neo-black); white-space: nowrap; cursor: pointer;
         }
         .cat-chip.active { background: var(--accent-blue); transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--neo-black); }
 
@@ -92,42 +102,72 @@
             box-shadow: var(--neo-shadow); overflow: hidden; position: relative;
             aspect-ratio: 9/16; cursor: pointer; transition: 0.15s;
         }
-        
-        .img-placeholder { width: 100%; height: 100%; transition: opacity 0.5s ease-in-out; opacity: 0; object-fit: cover; display: block;}
+        .wall-card:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0px var(--neo-black); }
+        .wall-card.skeleton { cursor: default; background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+        .wall-card.broken .img-placeholder { display: none; }
+        .wall-card.broken::after { content: 'Image unavailable'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; opacity: 0.5; }
+
+        .img-placeholder { width: 100%; height: 100%; transition: opacity 0.5s ease-in-out; opacity: 0; object-fit: cover; display: block; }
         .loaded { opacity: 1 !important; }
 
         .card-heart {
-            position: absolute; top: 12px; right: 12px;
+            position: absolute; top: 12px; right: 12px; cursor: pointer;
             width: 42px; height: 42px; background: white; border: 2.5px solid var(--neo-black);
             border-radius: 12px; display: flex; align-items: center; justify-content: center;
             box-shadow: 3px 3px 0px var(--neo-black); z-index: 5;
         }
+        .card-heart .material-symbols-rounded { font-size: 20px; }
         .card-heart.liked { background: var(--accent-pink); }
+        .card-heart.liked .material-symbols-rounded { font-variation-settings: 'FILL' 1; }
+
+        .state-box { grid-column: 1 / -1; text-align: center; padding: 80px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .state-box .material-symbols-rounded { font-size: 48px; opacity: 0.5; }
+        .state-box p { font-weight: 800; text-transform: uppercase; opacity: 0.6; }
+        .state-box .neo-btn { padding: 12px 28px; font-weight: 800; text-transform: uppercase; background: var(--accent-yellow); }
 
         /* --- MODAL --- */
         .preview-modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(255,255,255,0.98); backdrop-filter: blur(15px);
             z-index: 2000; display: none; flex-direction: column;
-            justify-content: center; align-items: center; padding: 20px;
+            justify-content: center; align-items: center;
+            padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
         }
         .preview-modal.visible { display: flex; }
-        
-        #fullImageWrapper { display: contents; }
-        #fullImageWrapper:fullscreen { background: #000; display: flex; align-items: center; justify-content: center; }
-        #fullImageWrapper:fullscreen .preview-img { border: none; box-shadow: none; max-height: 100vh; width: auto; border-radius: 0; }
+        .close-btn { position: absolute; top: calc(20px + env(safe-area-inset-top, 0px)); right: 20px; z-index: 2010; }
 
-        .preview-img { 
-            max-height: 65vh; width: auto; border: var(--neo-border); border-radius: 24px;
+        #fullImageWrapper { display: flex; justify-content: center; max-width: 100%; }
+        #fullImageWrapper.pseudo-fs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2100; }
+        #fullImageWrapper.fs-on { background: #000; align-items: center; justify-content: center; }
+        #fullImageWrapper.fs-on .preview-img {
+            border: none; box-shadow: none; border-radius: 0; margin: 0;
+            max-width: 100vw; max-height: 100vh; max-height: 100dvh; object-fit: contain; cursor: zoom-out;
+        }
+
+        .preview-img {
+            max-width: 100%; max-height: 65vh; max-height: 65dvh; width: auto; object-fit: contain;
+            border: var(--neo-border); border-radius: 24px;
             box-shadow: 12px 12px 0px var(--neo-black); margin-bottom: 30px;
         }
 
         .modal-actions { display: flex; gap: 15px; width: 100%; max-width: 400px; justify-content: center; flex-wrap: wrap; }
         .btn-action {
-            flex: 1; min-width: 140px; padding: 18px; 
+            flex: 1; min-width: 140px; padding: 18px;
             font-size: 14px; font-weight: 900; text-transform: uppercase;
             gap: 8px; box-shadow: 5px 5px 0px var(--neo-black);
         }
+        .btn-action:disabled { opacity: 0.7; cursor: wait; }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            transform: translate(-50%, 20px); background: var(--neo-black); color: #fff;
+            padding: 12px 20px; border-radius: 12px; font-weight: 700; font-size: 13px;
+            max-width: 90%; text-align: center; opacity: 0; pointer-events: none;
+            transition: 0.25s; z-index: 3000;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
         @media (min-width: 768px) { .wall-grid { grid-template-columns: repeat(3, 1fr); } }
     </style>
@@ -137,7 +177,7 @@
     <div id="splash-screen">
         <div class="brand-container" style="align-items: center;">
             <div class="brand-top">
-                <span class="material-symbols-rounded brand-icon" style="font-size: 40px!important;">emergency</span>
+                <span class="material-symbols-rounded brand-icon" style="font-size: 40px;">emergency</span>
                 <div class="brand-divider" style="height: 30px;"></div>
                 <span class="brand-subtext" style="font-size: 18px;">HALDARAI</span>
             </div>
@@ -149,49 +189,57 @@
     <header class="main-header">
         <div class="brand-container">
             <div class="brand-top">
-                <span class="material-symbols-rounded brand-icon" style="font-size: 20px!important;">emergency</span>
+                <span class="material-symbols-rounded brand-icon" style="font-size: 20px;">emergency</span>
                 <div class="brand-divider" style="height: 14px;"></div>
                 <span class="brand-subtext" style="font-size: 10px; letter-spacing: 2px;">HALDARAI</span>
             </div>
             <div class="brand-maintext" style="font-size: 24px;">HAIWALL</div>
         </div>
-        <button class="neo-btn icon-btn" id="favToggleBtn" onclick="toggleFavView()">
+        <button type="button" class="neo-btn icon-btn" id="favToggleBtn" aria-label="Show favorites" aria-pressed="false">
             <span class="material-symbols-rounded">favorite</span>
         </button>
     </header>
 
-    <div class="content-area">
+    <main class="content-area">
         <div class="category-scroll" id="categoryBar"></div>
         <div class="wall-grid" id="wallGrid"></div>
-    </div>
+    </main>
 
-    <div class="preview-modal" id="previewModal">
-        <button class="neo-btn icon-btn" style="position: absolute; top: 20px; right: 20px; z-index: 2010;" onclick="closeModal()">
+    <div class="preview-modal" id="previewModal" role="dialog" aria-modal="true" aria-label="Wallpaper preview">
+        <button type="button" class="neo-btn icon-btn close-btn" id="closeBtn" aria-label="Close preview">
             <span class="material-symbols-rounded">close</span>
         </button>
         <div id="fullImageWrapper">
-            <img src="" class="preview-img" id="previewImg">
+            <img src="" class="preview-img" id="previewImg" alt="Wallpaper preview" draggable="false">
         </div>
         <div class="modal-actions">
-            <button class="neo-btn btn-action" onclick="toggleFullScreen()" style="background: var(--accent-yellow);">
+            <button type="button" class="neo-btn btn-action" id="previewBtn" style="background: var(--accent-yellow);">
                 <span class="material-symbols-rounded">fullscreen</span> Preview
             </button>
-            <button class="neo-btn btn-action" id="downloadBtn" onclick="downloadWallpaper()" style="background: var(--neo-black); color: white;">
-                <span class="material-symbols-rounded" id="dl-icon">download</span> Download
+            <button type="button" class="neo-btn btn-action" id="downloadBtn" style="background: var(--neo-black); color: white;">
+                <span class="material-symbols-rounded">download</span> Download
             </button>
         </div>
     </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
     <script>
-        // --- BOOT ---
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => { document.getElementById('splash-screen').classList.add('hidden'); }, 1500);
-        });
+        const $ = (id) => document.getElementById(id);
+        const inApp = () => !!window.HaiWallAndroid;
+        document.body.classList.toggle('in-app', inApp());
 
+        // --- SAFE STORAGE (never crashes the app) ---
+        const store = {
+            get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        };
+
+        // --- STATE ---
         const firebaseConfig = {
             apiKey: "AIzaSyA3iAckaN25G8NYyfIyorlhR7FBWg5Pem8",
             authDomain: "projectogram-7a612.firebaseapp.com",
@@ -201,148 +249,366 @@
             messagingSenderId: "32980242072",
             appId: "1:32980242072:web:99810b18af016ed9b98aed"
         };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-
-        let allWallpapers = [];
-        let currentCat = 'All';
-        let showFavorites = false;
-        let likedIds = JSON.parse(localStorage.getItem('haiwall_likes')) || [];
-        let currentWallpaperUrl = "";
         const neoColors = ['#FBCFE8', '#FEF08A', '#BFDBFE', '#BBF7D0'];
+        let allWallpapers = [], categories = [];
+        let currentCat = 'All', showFavorites = false;
+        let likedIds = store.get('haiwall_likes', []);
+        if (!Array.isArray(likedIds)) likedIds = [];
+        let currentUrl = '', pushed = 0, loaded = false, loadError = false;
 
-        // --- CATEGORIES ---
-        db.collection('categories').orderBy('name').onSnapshot(snap => {
-            const container = document.getElementById('categoryBar');
-            let html = `<button class="cat-chip ${currentCat === 'All' && !showFavorites ? 'active' : ''}" onclick="filterBy('All', this)">All</button>`;
-            snap.forEach(doc => {
-                const name = doc.data().name;
-                html += `<button class="cat-chip ${currentCat === name ? 'active' : ''}" onclick="filterBy('${name}', this)">${name}</button>`;
+        // --- SPLASH (hides when data is ready, never gets stuck) ---
+        let splashDone = false, minTimePassed = false, dataReady = false;
+        function tryHideSplash(force) {
+            if (splashDone || !(force || (minTimePassed && dataReady))) return;
+            splashDone = true;
+            const s = $('splash-screen');
+            s.classList.add('hidden');
+            setTimeout(() => { s.style.display = 'none'; }, 700);
+        }
+        setTimeout(() => { minTimePassed = true; tryHideSplash(); }, inApp() ? 400 : 1200);
+        setTimeout(() => tryHideSplash(true), 4000);
+
+        // --- HELPERS ---
+        let toastTimer;
+        function toast(msg) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+        }
+        const colorFor = (id) => {
+            let h = 0;
+            for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0;
+            return neoColors[Math.abs(h) % neoColors.length];
+        };
+        const millis = (ts) => ts && ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : 0);
+        function icon(name) {
+            const s = document.createElement('span');
+            s.className = 'material-symbols-rounded';
+            s.textContent = name;
+            return s;
+        }
+
+        // --- CATEGORIES (built with DOM APIs, so names can never break the page) ---
+        function renderCategories() {
+            const bar = $('categoryBar');
+            bar.innerHTML = '';
+            ['All', ...categories].forEach(name => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cat-chip' + (name === currentCat && !showFavorites ? ' active' : '');
+                b.textContent = name;
+                b.onclick = () => filterBy(name);
+                bar.appendChild(b);
             });
-            container.innerHTML = html;
-        });
+        }
 
-        // --- WALLPAPERS ---
-        db.collection('wallpapers').orderBy('timestamp', 'desc').onSnapshot(snap => {
-            allWallpapers = [];
-            snap.forEach(doc => allWallpapers.push({ id: doc.id, ...doc.data() }));
+        function filterBy(cat) {
+            currentCat = cat;
+            showFavorites = false;
+            syncFavBtn();
+            renderCategories();
             render();
-        });
+        }
+
+        function syncFavBtn() {
+            const b = $('favToggleBtn');
+            b.classList.toggle('active', showFavorites);
+            b.setAttribute('aria-pressed', showFavorites);
+        }
+
+        function toggleFavView() {
+            showFavorites = !showFavorites;
+            if (showFavorites) currentCat = 'All';
+            syncFavBtn();
+            renderCategories();
+            render();
+        }
+
+        // --- GRID ---
+        function stateBox(iconName, text, retry) {
+            const d = document.createElement('div');
+            d.className = 'state-box';
+            const p = document.createElement('p');
+            p.textContent = text;
+            d.append(icon(iconName), p);
+            if (retry) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'neo-btn';
+                b.textContent = 'Retry';
+                b.onclick = retry;
+                d.appendChild(b);
+            }
+            return d;
+        }
+
+        function makeCard(w) {
+            const liked = likedIds.includes(w.id);
+            const card = document.createElement('div');
+            card.className = 'wall-card';
+            card.style.backgroundColor = colorFor(w.id);
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+            card.setAttribute('aria-label', 'Open wallpaper');
+
+            const img = new Image();
+            img.className = 'img-placeholder';
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.draggable = false;
+            img.onload = () => img.classList.add('loaded');
+            img.onerror = () => card.classList.add('broken');
+            img.src = w.url;
+
+            const heart = document.createElement('button');
+            heart.type = 'button';
+            heart.className = 'card-heart' + (liked ? ' liked' : '');
+            heart.setAttribute('aria-label', 'Toggle favorite');
+            heart.setAttribute('aria-pressed', liked);
+            heart.appendChild(icon('favorite'));
+            heart.onclick = (e) => { e.stopPropagation(); toggleLike(w.id, heart); };
+
+            card.onclick = () => openModal(w.url);
+            card.onkeydown = (e) => {
+                if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openModal(w.url); }
+            };
+            card.append(img, heart);
+            return card;
+        }
 
         function render() {
-            const grid = document.getElementById('wallGrid');
+            const grid = $('wallGrid');
             grid.innerHTML = '';
-            let filtered = showFavorites ? allWallpapers.filter(w => likedIds.includes(w.id)) : 
-                          (currentCat === 'All' ? allWallpapers : allWallpapers.filter(w => w.category === currentCat));
 
-            if(filtered.length === 0 && showFavorites) {
-                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:100px 0; opacity:0.5; font-weight:800;">YOUR FAVORITES ARE EMPTY</div>`;
+            if (loadError && !loaded) {
+                grid.appendChild(stateBox('cloud_off', 'Could not load wallpapers', () => location.reload()));
+                return;
+            }
+            if (!loaded) {
+                for (let i = 0; i < 6; i++) {
+                    const s = document.createElement('div');
+                    s.className = 'wall-card skeleton';
+                    grid.appendChild(s);
+                }
                 return;
             }
 
-            filtered.forEach(wall => {
-                const isLiked = likedIds.includes(wall.id);
-                const randomBg = neoColors[Math.floor(Math.random() * neoColors.length)];
-                const card = document.createElement('div');
-                card.className = 'wall-card';
-                card.style.backgroundColor = randomBg;
+            const list = showFavorites ? allWallpapers.filter(w => likedIds.includes(w.id))
+                : (currentCat === 'All' ? allWallpapers : allWallpapers.filter(w => w.category === currentCat));
 
-                card.innerHTML = `
-                    <img src="${wall.url}" class="img-placeholder" loading="lazy" decoding="async" onload="this.classList.add('loaded')">
-                    <button class="card-heart ${isLiked ? 'liked' : ''}" onclick="toggleLike('${wall.id}', this, event)">
-                        <span class="material-symbols-rounded" style="font-size:20px; font-variation-settings:'FILL' ${isLiked ? 1 : 0}">favorite</span>
-                    </button>
-                `;
-                card.onclick = (e) => { if(!e.target.closest('.card-heart')) openModal(wall.url); };
-                grid.appendChild(card);
-            });
+            if (!list.length) {
+                grid.appendChild(showFavorites
+                    ? stateBox('favorite', 'Your favorites are empty')
+                    : stateBox('wallpaper', 'No wallpapers here yet'));
+                return;
+            }
+            const frag = document.createDocumentFragment();
+            list.forEach(w => frag.appendChild(makeCard(w)));
+            grid.appendChild(frag);
         }
 
-        window.filterBy = (cat, btn) => {
-            currentCat = cat; 
-            showFavorites = false;
-            document.getElementById('favToggleBtn').classList.remove('active');
-            document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-            if(btn) btn.classList.add('active');
-            render();
-        };
+        function toggleLike(id, btn) {
+            const nowLiked = !likedIds.includes(id);
+            likedIds = nowLiked ? [...likedIds, id] : likedIds.filter(i => i !== id);
+            btn.classList.toggle('liked', nowLiked);
+            btn.setAttribute('aria-pressed', nowLiked);
+            store.set('haiwall_likes', likedIds);
+            if (showFavorites) render();
+        }
 
-        window.toggleFavView = () => {
-            showFavorites = !showFavorites;
-            document.getElementById('favToggleBtn').classList.toggle('active', showFavorites);
-            // Reset categories when viewing favorites
-            if(showFavorites) {
-                document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-                currentCat = 'All';
+        // --- FIREBASE ---
+        function startFirebase() {
+            if (typeof firebase === 'undefined') { loadError = true; dataReady = true; render(); tryHideSplash(); return; }
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                const db = firebase.firestore();
+
+                db.collection('categories').onSnapshot(snap => {
+                    const names = [];
+                    snap.forEach(d => {
+                        const n = d.data().name;
+                        if (typeof n === 'string' && n.trim() && !names.includes(n)) names.push(n);
+                    });
+                    categories = names.sort((a, b) => a.localeCompare(b));
+                    if (currentCat !== 'All' && !categories.includes(currentCat)) currentCat = 'All';
+                    renderCategories();
+                    render();
+                }, e => console.error('categories:', e));
+
+                // Sorted on the client so wallpapers without a timestamp still show up
+                db.collection('wallpapers').onSnapshot(snap => {
+                    if (snap.metadata.fromCache && snap.empty) return;
+                    const list = [];
+                    snap.forEach(d => {
+                        const w = d.data();
+                        if (typeof w.url === 'string' && w.url) list.push({ id: d.id, ...w });
+                    });
+                    list.sort((a, b) => millis(b.timestamp) - millis(a.timestamp));
+                    allWallpapers = list;
+                    loaded = true; loadError = false; dataReady = true;
+                    render();
+                    tryHideSplash();
+                }, e => {
+                    console.error('wallpapers:', e);
+                    if (!loaded) { loadError = true; render(); }
+                    dataReady = true; tryHideSplash();
+                });
+
+                // No answer in 12s (offline / blocked) → show retry instead of loading forever
+                setTimeout(() => {
+                    if (!loaded) { loadError = true; render(); dataReady = true; tryHideSplash(); }
+                }, 12000);
+            } catch (e) {
+                console.error(e);
+                loadError = true; dataReady = true; render(); tryHideSplash();
             }
-            render();
-        };
+        }
 
-        window.toggleLike = (id, btn, e) => {
-            e.stopPropagation();
-            const icon = btn.querySelector('.material-symbols-rounded');
-            if(likedIds.includes(id)) {
-                likedIds = likedIds.filter(i => i !== id);
-                btn.classList.remove('liked');
-                icon.style.fontVariationSettings = "'FILL' 0";
+        // --- MODAL / FULLSCREEN ---
+        const wrapper = $('fullImageWrapper');
+        const modalOpen = () => $('previewModal').classList.contains('visible');
+        const isNativeFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const isPseudoFS = () => wrapper.classList.contains('pseudo-fs');
+        const isFS = () => isNativeFS() || isPseudoFS();
+        const syncFS = () => wrapper.classList.toggle('fs-on', isFS());
+
+        function setDlLabel() {
+            const app = inApp();
+            const b = $('downloadBtn');
+            b.innerHTML = '';
+            b.append(icon(app ? 'wallpaper' : 'download'), app ? ' Apply' : ' Download');
+        }
+
+        function openModal(url) {
+            currentUrl = url;
+            $('previewImg').src = url;
+            setDlLabel();
+            $('previewModal').classList.add('visible');
+            document.body.style.overflow = 'hidden';
+            history.pushState({ modal: 1 }, '');
+            pushed = 1;
+        }
+
+        function hideModal() {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+            exitPseudoFS();
+            $('previewModal').classList.remove('visible');
+            document.body.style.overflow = '';
+            $('previewImg').removeAttribute('src');
+            currentUrl = '';
+            pushed = 0;
+        }
+
+        // Close button: unwind our history entries so Back keeps working correctly
+        function closeModal() {
+            if (pushed > 0) history.go(-pushed); else hideModal();
+        }
+
+        function enterPseudoFS() {
+            wrapper.classList.add('pseudo-fs');
+            syncFS();
+            history.pushState({ modal: 1, fs: 1 }, '');
+            pushed = 2;
+        }
+        function exitPseudoFS() {
+            wrapper.classList.remove('pseudo-fs');
+            syncFS();
+        }
+
+        async function toggleFullScreen() {
+            if (isFS()) { exitFS(); return; }
+            const req = wrapper.requestFullscreen || wrapper.webkitRequestFullscreen;
+            if (req) {
+                try { await req.call(wrapper); return; } catch (e) { /* fall back below */ }
+            }
+            enterPseudoFS(); // iOS Safari & WebViews without element fullscreen
+        }
+
+        function exitFS() {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+            else if (isPseudoFS()) history.back();
+        }
+
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, syncFS));
+
+        // Phone Back button / browser Back
+        window.addEventListener('popstate', () => {
+            const s = history.state || {};
+            if (!s.modal) {
+                if (modalOpen()) hideModal();
+                pushed = 0;
+            } else if (!modalOpen()) {
+                history.back(); // forward-button into a closed modal
             } else {
-                likedIds.push(id);
-                btn.classList.add('liked');
-                icon.style.fontVariationSettings = "'FILL' 1";
+                pushed = s.fs ? 2 : 1;
+                if (!s.fs) exitPseudoFS();
             }
-            localStorage.setItem('haiwall_likes', JSON.stringify(likedIds));
-            if(showFavorites) render();
-        };
+        });
 
-        // --- PREVIEW / DOWNLOAD ---
-        window.openModal = (url) => {
-            currentWallpaperUrl = url;
-            const pImg = document.getElementById('previewImg');
-            pImg.src = url;
-            document.getElementById('previewModal').classList.add('visible');
-        };
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalOpen() && !isFS()) closeModal();
+        });
 
-        window.closeModal = () => {
-            document.getElementById('previewModal').classList.remove('visible');
-            if(document.fullscreenElement) document.exitFullscreen();
-        };
-
-        function toggleFullScreen() {
-            const elem = document.getElementById("fullImageWrapper");
-            if (!document.fullscreenElement) {
-                elem.requestFullscreen?.() || elem.webkitRequestFullscreen?.() || elem.msRequestFullscreen?.();
-            } else {
-                document.exitFullscreen?.();
-            }
+        // --- DOWNLOAD (website) / APPLY (Android app) ---
+        function triggerDownload(href, filename, newTab) {
+            const a = document.createElement('a');
+            a.href = href;
+            if (filename) a.download = filename;
+            if (newTab) { a.target = '_blank'; a.rel = 'noopener'; }
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
 
         async function downloadWallpaper() {
-            if (!currentWallpaperUrl) return;
-            const btn = document.getElementById('downloadBtn');
-            const icon = document.getElementById('dl-icon');
-            const oldText = btn.innerHTML;
-            
-            btn.innerHTML = `WAIT...`;
-            
+            if (!currentUrl) return;
+            if (!/^https:\/\//i.test(currentUrl)) { toast('Invalid image link'); return; }
+
+            if (inApp()) {
+                try { window.HaiWallAndroid.applyWallpaper(currentUrl); }
+                catch (e) { toast('Could not open wallpaper options'); }
+                return;
+            }
+
+            const btn = $('downloadBtn');
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.textContent = 'WAIT...';
             try {
-                const response = await fetch(currentWallpaperUrl, { mode: 'cors' });
-                if(!response.ok) throw new Error();
-                const blob = await response.blob();
-                const blobUrl = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = `HaiWall_${Date.now()}.jpg`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                window.URL.revokeObjectURL(blobUrl);
+                const res = await fetch(currentUrl, { mode: 'cors' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const blob = await res.blob();
+                const m = /^image\/(\w+)/.exec(blob.type);
+                const ext = m ? m[1].replace('jpeg', 'jpg') : 'jpg';
+                const href = URL.createObjectURL(blob);
+                triggerDownload(href, `HaiWall_${Date.now()}.${ext}`);
+                setTimeout(() => URL.revokeObjectURL(href), 10000);
+                toast('Download started');
             } catch (e) {
-                // FALLBACK: Open in new tab if CORS fails
-                window.open(currentWallpaperUrl, '_blank');
+                triggerDownload(currentUrl, '', true); // CORS fallback: open image in a new tab
+                toast('Opened in a new tab. Long-press to save.');
             } finally {
-                btn.innerHTML = oldText;
+                btn.disabled = false;
+                setDlLabel();
             }
         }
+
+        // --- WIRE UP ---
+        $('favToggleBtn').addEventListener('click', toggleFavView);
+        $('closeBtn').addEventListener('click', closeModal);
+        $('previewBtn').addEventListener('click', toggleFullScreen);
+        $('downloadBtn').addEventListener('click', downloadWallpaper);
+        $('previewImg').addEventListener('click', () => { if (isFS()) exitFS(); });
+        $('previewModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+
+        renderCategories();
+        render();
+        startFirebase();
     </script>
 </body>
 </html>
