@@ -1,0 +1,15 @@
+{
+  "name": "HaiWall – Free Premium Wallpapers",
+  "short_name": "HaiWall",
+  "description": "Download free premium HD & 4K wallpapers for mobile and desktop.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FEF08A",
+  "theme_color": "#FEF08A",
+  "lang": "en",
+  "categories": ["personalization", "entertainment"],
+  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
